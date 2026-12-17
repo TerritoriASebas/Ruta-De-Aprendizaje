@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador · Fundación Territorial en Movimiento</title>
+<meta name="claude:search" content="Simulador de TerritoriA en el que cada persona coordina durante cinco años una Fundación Territorial: resuelve dilemas internos del grupo, escoge iniciativas y ve en tableros el índice de filantropía comunitaria, el territorio y las reservas. Juego de estrategia y aprendizaje parecido a una simulación de negocios por rondas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1C2F4E;--navy2:#2A4266;--verde:#3E672F;--ocre:#EBB145;--ocre2:#B8862B;--rojo:#E84360;--rojo2:#C42F4B;--azul:#4D78B5;
+--bg:#F3F2EE;--card:#fff;--ink:#1F2733;--ink2:#555F6D;--ink3:#8A929C;--line:#DEDBD3;--tint:#F7F6F2;--soft:#E9E6DF;
+--okbg:#E8F0E4;--badbg:#FBE7EB;--warnbg:#FBF1DC;--f-t:Montserrat,system-ui,sans-serif;--f-b:Poppins,system-ui,sans-serif;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--f-b);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--f-t);font-weight:700;line-height:1.2;margin:0;letter-spacing:-.005em}
+h1{font-size:28px}h2{font-size:21px}h3{font-size:16.5px}
+p{margin:0 0 12px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 16px;border-radius:7px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:600 14px/1.2 var(--f-t)}
+.btn:hover{background:var(--navy2)}.btn.sec{background:var(--card);color:var(--ink);border-color:var(--line)}.btn.sec:hover{border-color:var(--ink3)}
+.btn:disabled{opacity:.45;cursor:not-allowed}.btn.chico{min-height:32px;padding:5px 12px;font-size:13px}
+.enlace{border:0;background:none;padding:0;color:var(--azul);font:600 14px var(--f-t);text-decoration:underline;text-underline-offset:3px}
+.ayuda{color:var(--ink2);font-size:14px}
+/* Marco */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh;background:linear-gradient(to right,var(--navy) 250px,transparent 250px)}
+.lado{background:var(--navy);color:#DCE3EC;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.lado .tit{font:700 15px/1.25 var(--f-t);color:#fff;margin:0 6px 4px}.lado .sub{font-size:12px;color:#A9B6C8;margin:0 6px 18px}
+.lado h4{font:600 11.5px var(--f-t);color:#A9B6C8;margin:16px 6px 6px;letter-spacing:.03em}
+.lado button{display:block;width:100%;text-align:left;border:0;background:none;color:#DCE3EC;padding:7px 10px;border-radius:6px;font:500 14px var(--f-b)}
+.lado button:hover{background:rgba(255,255,255,.08)}.lado button[aria-current=true]{background:#fff;color:var(--navy);font-weight:600}
+.lado button:disabled{opacity:.4;cursor:default;background:none}
+.lado .anio{margin:18px 6px 0;padding:12px;border:1px solid rgba(255,255,255,.18);border-radius:8px;font-size:13px}
+.lado .anio b{display:block;font:700 18px var(--f-t);color:#fff}
+.sel-nav{display:none}
+main{padding:28px 36px 60px;max-width:1180px}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr);background:none}.lado{position:static;height:auto;padding:14px 16px}.lado nav{display:none}.lado .anio{display:none}.sel-nav{display:block;width:100%;margin-top:8px;min-height:38px;border-radius:7px;border:0;padding:6px 10px;font:500 15px var(--f-b)}main{padding:20px 16px 50px}}
+.cab{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.cab .sobre{font:600 13px var(--f-t);color:var(--ink2);display:block;margin-bottom:4px}
+.caja{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.dos,.tres{grid-template-columns:1fr}}
+.vacio{border:1px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--ink2);background:var(--tint)}
+/* Tablas */
+.tabla{overflow-x:auto;margin:8px 0 6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+thead th{background:var(--navy);color:#fff;font:600 13px var(--f-t)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.total td{font-weight:600;border-top:2px solid var(--ink3)}
+.copiar{font:600 12.5px var(--f-t)}
+#tDec td{white-space:normal;vertical-align:middle}#tDec svg{vertical-align:-4px}
+/* Indicadores */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi span{display:block;font:600 12.5px var(--f-t);color:var(--ink2)}.kpi b{display:block;font:700 26px/1.1 var(--f-t);margin-top:4px}
+.kpi em{font-style:normal;font-size:13px;color:var(--ink2)}.kpi em.sube{color:var(--verde)}.kpi em.baja{color:var(--rojo2)}
+.lista-res{padding-left:20px;margin:6px 0 12px}.lista-res li{margin-bottom:6px}
+/* Decisiones */
+.evento{border:1px solid var(--ocre2);background:var(--warnbg);border-radius:var(--r);padding:16px 18px;margin-bottom:18px}
+.evento h3{margin-bottom:4px}.evento label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.evento input{margin-top:4px}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}@media(max-width:1000px){.dec{grid-template-columns:1fr}}
+.etapa{margin-bottom:18px}.etapa h3{display:flex;align-items:center;gap:8px;margin:4px 0 10px}
+.etapa h3 i{width:10px;height:10px;border-radius:2px;background:var(--c);display:inline-block}
+.inis{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.ini{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 12px 14px;display:grid;grid-template-columns:36px 1fr;gap:10px}
+.ini .ico{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.ini h4{font:600 14.5px/1.3 var(--f-t);margin:0 0 4px}.ini .meta{font-size:12.5px;color:var(--ink2)}
+.ini p{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+.ini .sel{position:absolute;inset:0;border-radius:var(--r);border:0;background:none;opacity:0;width:100%}
+.ini.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F5F7FB}
+.ini.no{opacity:.6;background:var(--tint)}.ini .falta{font-size:12.5px;color:var(--rojo2);margin-top:6px}
+.ini .marca{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:5px;border:1.5px solid var(--line);background:#fff}
+.ini.on .marca{background:var(--navy);border-color:var(--navy)}.ini.on .marca::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.ini .mas{position:relative;z-index:1;display:block;border:0;background:none;padding:0;color:var(--azul);font:600 12.5px var(--f-t);text-decoration:underline;margin-top:6px}
+.panel-dec{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.panel-dec h3{margin-bottom:10px}.fila-d{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--soft)}.fila-d b{font-family:var(--f-t)}
+.carga{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.carga i{display:block;height:100%;background:var(--verde)}.carga i.alta{background:var(--rojo)}
+.rango{margin:12px 0}.rango label{display:flex;justify-content:space-between;font:600 13.5px var(--f-t)}.rango input{width:100%;accent-color:var(--navy)}
+.sel-lista{margin:8px 0 12px;padding-left:18px;font-size:14px}
+/* Retroalimentación */
+.fbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.fb{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:0 0 var(--r) var(--r);padding:14px 16px}
+.fb h4{font:600 14.5px var(--f-t);margin:8px 0 6px}.fb p{font-size:14px;margin:0;color:var(--ink2)}.fb .ico{color:var(--c)}
+.notas{padding-left:20px}.notas li{margin-bottom:6px}
+/* Gráficas */
+.graf{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.graf h4{font:600 14px var(--f-t);margin:0 0 8px}.graf svg{width:100%;height:auto;display:block}
+.ley{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--ink2);margin-top:6px}.ley i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+/* Inicio */
+.perfiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}@media(max-width:900px){.perfiles{grid-template-columns:1fr}}
+.perfil{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.perfil[aria-pressed=true]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F5F7FB}
+.perfil b{display:block;font:600 15px var(--f-t);margin-bottom:4px}.perfil span{font-size:13.5px;color:var(--ink2)}
+input[type=text]{width:100%;max-width:460px;min-height:40px;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font:400 15px var(--f-b);background:#fff;color:var(--ink)}
+.meta-lista{display:grid;gap:8px;margin:10px 0}.meta-lista div{display:flex;gap:10px;align-items:flex-start}.meta-lista b{font-family:var(--f-t)}
+.ok{color:var(--verde)}.mal{color:var(--rojo2)}
+.estado{border-radius:8px;padding:12px 16px;margin:10px 0 14px;font-size:15px}.estado.ok{background:var(--okbg);color:var(--ink)}.estado.pend{background:var(--warnbg);color:var(--ink)}
+.chip{display:inline-block;font:600 12px/1 var(--f-t);padding:5px 8px;border-radius:5px;background:var(--soft);color:var(--ink2)}
+.chip.Alto,.chip.Positivo{background:var(--okbg);color:var(--verde)}.chip.Negativo{background:var(--badbg);color:var(--rojo2)}.chip.Medio{background:#EAF0F8;color:var(--azul)}
+dl.glos dt{font:600 15px var(--f-t);margin-top:12px}dl.glos dd{margin:2px 0 0;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;font:600 14px var(--f-t);z-index:9}
+@media print{.lado,.no-imp{display:none}.app{display:block}main{padding:0}}
+
+h2.paso{display:flex;align-items:center;gap:10px;font-size:19px;margin:22px 0 10px}h2.paso span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:14px}
+.dilema{background:var(--card);border:1px solid var(--line);border-left:4px solid #7A5C99;border-radius:0 var(--r) var(--r) 0;padding:16px 18px;margin-bottom:14px}
+.dilema h3{font-size:17px;margin-bottom:6px}.dilema>p{margin:0 0 10px}
+.voces{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 10px}@media(max-width:700px){.voces{grid-template-columns:1fr}}
+.voces blockquote{margin:0;background:var(--tint);border-radius:8px;padding:10px 14px}.voces p{margin:0 0 4px;font-style:italic}.voces cite{font:600 12.5px var(--f-t);font-style:normal;color:var(--ink2)}
+.enjuego{font-size:13.5px;color:var(--ink2);margin:0 0 10px}
+.dil-ops{display:grid;gap:8px}.dil-ops label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
+.dil-ops label.on{border-color:#7A5C99;box-shadow:inset 0 0 0 1px #7A5C99;background:#F7F4FA}.dil-ops input{margin-top:4px;accent-color:#7A5C99}
+.modo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+.lbl{display:block;font:600 13px var(--f-t);color:var(--ink2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--tint)}.seg button{border:0;border-right:1px solid var(--line);background:none;padding:6px 11px;font:600 12.5px var(--f-t);color:var(--ink2)}.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.efs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.ef{font:600 11.5px var(--f-t);border-radius:5px;padding:3px 6px}.ef.sube{background:var(--okbg);color:var(--verde)}.ef.baja{background:var(--badbg);color:var(--rojo2)}
+.ini .ga{font-size:12.5px;margin:2px 0 0;color:var(--ink2)}.ini .ga b{color:var(--ink)}
+.check-lista{list-style:none;padding:0;margin:0 0 8px;font-size:14px}.check-lista li{padding:4px 0 4px 22px;position:relative;color:var(--ink2)}.check-lista li::before{content:"";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.check-lista li.ok{color:var(--ink)}.check-lista li.ok::before{background:var(--verde);border-color:var(--verde)}
+h4.mini{font:600 13.5px var(--f-t);margin:14px 0 6px}
+.flujo{font-size:13.5px}.flujo div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--soft)}.flujo span{color:var(--ink2)}.flujo b{font-family:var(--f-t);font-variant-numeric:tabular-nums;white-space:nowrap}
+.flujo .tot{border-top:2px solid var(--ink3);border-bottom:0;padding-top:6px}.flujo .tot span{color:var(--ink);font-weight:600}.flujo .neg b{color:var(--rojo2)}.flujo.grande{font-size:14.5px}
+.indice{margin:6px 0}.ind-barra-g{position:relative;height:26px;border-radius:6px;background:var(--soft);margin:22px 0 4px}.ind-barra-g i{position:absolute;top:0;bottom:0}.ind-barra-g i.base{background:#C9C5BB;border-radius:6px 0 0 6px}
+.ind-barra-g .meta{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ocre2)}.ind-barra-g .meta span{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:600 12px var(--f-t);color:var(--ocre2);white-space:nowrap}
+.escala{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-bottom:10px}
+ul.ley-ind{list-style:none;padding:0;margin:8px 0 10px;font-size:13.5px}ul.ley-ind li{display:flex;align-items:center;gap:2px;padding:4px 0;border-bottom:1px solid var(--soft);color:var(--ink2)}ul.ley-ind b{margin-left:auto;font-family:var(--f-t);color:var(--ink);white-space:nowrap;padding-left:10px}ul.ley-ind li.tot{border-top:2px solid var(--ink3);border-bottom:0;color:var(--ink);font-weight:600}
+i.pt{flex:none;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+.inv{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:700px){.inv{grid-template-columns:1fr}}.inv .rango{margin:0}.inv .ayuda{font-size:12.5px;margin:4px 0 0}
+
+.lado .quien-lado{margin:14px 6px 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,.07);font-size:13px;display:grid;gap:2px}
+.lado .quien-lado b{color:#fff;font:700 15px var(--f-t)}.lado .quien-lado span{color:#A9B6C8}
+.lado .quien-lado button{margin-top:6px;padding:4px 0;color:#fff;text-decoration:underline;font:600 12.5px var(--f-t);width:auto}
+@media(max-width:900px){.lado .quien-lado{margin:10px 0 0;grid-template-columns:auto 1fr auto;align-items:center;gap:0 8px}.lado .quien-lado button{margin:0}}
+ul.personas{list-style:none;margin:10px 0 0;padding:0}ul.personas li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft);flex-wrap:wrap}
+ul.personas li>div:first-child{display:grid}ul.personas li span{font-size:13.5px;color:var(--ink2)}ul.personas li.on b{color:var(--navy)}
+ul.personas .acc{display:flex;gap:12px;align-items:center}.etq{font:600 12px var(--f-t);background:var(--okbg);color:var(--verde);padding:4px 8px;border-radius:5px}
+.lbl-f{font:600 14px var(--f-t);display:block;margin:12px 0 6px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="lado">
+    <div class="tit">Fundación Territorial en Movimiento</div><div class="sub">Simulador · TerritoriA</div>
+    <select class="sel-nav" id="selNav" aria-label="Ir a"></select>
+    <nav id="nav" aria-label="Secciones"></nav>
+    <div class="quien-lado" id="quienLado"></div>
+    <div class="anio" id="anioLado"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script type="module">
+import * as M from './modelo.js';
+const { ANIOS, MAX_INI, META, ETAPAS, PERFILES, INICIATIVAS, POR_ID } = M;
+const $ = s => document.querySelector(s); const $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString('es-CO', { minimumFractionDigits: d, maximumFractionDigits: d });
+const toast = t => { $$('.toast').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
+const ICO = {
+  gob: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
+  ter: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 19l6-10 4 6 3-4 5 8z"/><circle cx="17" cy="6" r="2"/></svg>',
+  rec: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>',
+};
+
+// ---------- Estado de la partida ----------
+// Cada persona que juega en este navegador tiene su propia partida y su propio historial.
+const nuevoId = () => 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+let personas = leer('simft-personas', []); if (!Array.isArray(personas)) personas = [];
+let yo = leer('simft-actual', null); if (!personas.some(x => x.id === yo)) yo = null;
+const kP = id => 'simft-partida:' + id, kR = id => 'simft-partidas:' + id;
+const persona = (id = yo) => personas.find(x => x.id === id);
+const guardarPersonas = () => guardar('simft-personas', personas);
+let P = yo ? leer(kP(yo), null) : null; // { s, pend: { sel, formacion, conocimiento, evento, dilemas } }
+let vista = !yo ? 'quien' : P ? (P.s.anio >= ANIOS ? 'resumen' : 'decisiones') : 'intro';
+let elegido = { perfil: 'montana', nombre: '' }; let abiertoInfo = new Set(); let verTodas = false;
+const persistir = () => { if (yo) guardar(kP(yo), P); };
+const runsDe = (id = yo) => leer(kR(id), []);
+function entrarComo(id) { yo = id; guardar('simft-actual', id); P = leer(kP(id), null); abiertoInfo = new Set(); ir(P ? (P.s.anio >= ANIOS ? 'resumen' : 'decisiones') : 'intro'); }
+// Partida de la versión anterior (sin personas): queda con la primera persona que se registre.
+const viejaP = leer('simft-partida', null), viejasR = leer('simft-partidas', []);
+async function bajar(nombre, blob) {
+  try { const dl = await window.claude?.use?.('downloads'); if (dl) { await dl.save({ filename: nombre, data: blob }); return; } } catch (e) { }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const slug = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'partida';
+function descargarPartida() {
+  const x = persona(); const datos = { tipo: 'simulador-ft', version: 2, fecha: new Date().toISOString().slice(0, 10), persona: { nombre: x.nombre, grupo: x.grupo || '' }, partida: P, historial: runsDe() };
+  bajar(`partida-${slug(x.nombre)}.json`, new Blob([JSON.stringify(datos)], { type: 'application/json' }));
+}
+// Confirmación en dos pasos, sin ventanas emergentes
+function armar(b, aviso, accion) { if (b.dataset.armado) { accion(); return; } b.dataset.armado = '1'; b.dataset.txt = b.textContent; b.textContent = aviso; setTimeout(() => { if (b.isConnected && b.dataset.armado) { delete b.dataset.armado; b.textContent = b.dataset.txt; } }, 5000); }
+const terminado = () => P && P.s.anio >= ANIOS;
+
+const SECCIONES = [
+  ['Bienvenida', [['quien', 'Quién juega'], ['intro', 'Introducción'], ['filantropia', 'Filantropía comunitaria'], ['como', 'Cómo se juega']]],
+  ['Juego', [['decisiones', 'Decisiones del año'], ['general', 'Tablero general'], ['tejido', 'Tejido social'], ['territorio', 'Territorio'], ['finanzas', 'Desempeño financiero']]],
+  ['Resultados', [['resumen', 'Resumen del juego'], ['partidas', 'Partidas anteriores'], ['glosario', 'Glosario']]],
+];
+const necesitaPartida = ['decisiones', 'general', 'tejido', 'territorio', 'finanzas', 'resumen'];
+function nav() {
+  const dis = k => (!yo && !['quien', 'filantropia', 'como', 'glosario'].includes(k)) || !P && necesitaPartida.includes(k) || (k === 'decisiones' && terminado()) || (['general', 'tejido', 'territorio', 'finanzas'].includes(k) && P && P.s.anio === 0);
+  $('#nav').innerHTML = SECCIONES.map(([t, items]) => `<h4>${t}</h4>${items.map(([k, l]) => `<button data-v="${k}" aria-current="${vista === k}" ${dis(k) ? 'disabled' : ''}>${l}</button>`).join('')}`).join('');
+  $('#selNav').innerHTML = SECCIONES.flatMap(([t, items]) => items.filter(([k]) => !dis(k)).map(([k, l]) => `<option value="${k}" ${vista === k ? 'selected' : ''}>${t}: ${l}</option>`)).join('');
+  $$('#nav [data-v]').forEach(b => b.onclick = () => ir(b.dataset.v)); $('#selNav').onchange = e => ir(e.target.value);
+  const x = persona(); $('#quienLado').innerHTML = x ? `<span>Juega</span><b>${esc(x.nombre)}</b>${x.grupo ? `<span>${esc(x.grupo)}</span>` : ''}<button type="button" id="cambiar">Cambiar de persona</button>` : '<span>Nadie ha entrado todavía</span>';
+  $('#cambiar') && ($('#cambiar').onclick = () => ir('quien'));
+  $('#anioLado').innerHTML = P ? `<span>${esc(P.s.nombre)}</span><b>${terminado() ? 'Juego terminado' : `Año ${P.s.anio + 1} de ${ANIOS}`}</b><span>${esc(PERFILES[P.s.perfil].nombre)}</span>` : '<span>Sin partida en curso</span>';
+}
+function ir(v) { vista = v; pintar(); scrollTo({ top: 0 }); }
+function pintar() { nav(); ({ quien, intro, filantropia, como, decisiones, general, tejido, territorio, finanzas, resumen, partidas, glosario })[vista]($('#main')); }
+
+// ---------- Gráficas en SVG ----------
+function lineas({ series, max, min = 0, meta, alto = 200, fmt = x => num(x), anios }) {
+  const W = 520, H = alto, L = 52, R = 14, T = 14, B = 30; const n = anios.length;
+  const x = i => L + (W - L - R) * (n === 1 ? 0.5 : i / (n - 1)); const y = v => T + (H - T - B) * (1 - (v - min) / (max - min || 1));
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => min + (max - min) * t);
+  let g = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#E9E6DF"/><text x="${L - 6}" y="${y(t) + 4}" font-size="14" text-anchor="end" fill="#8A929C">${fmt(t)}</text>`).join('');
+  g += anios.map((a, i) => `<text x="${x(i)}" y="${H - 6}" font-size="14" text-anchor="middle" fill="#8A929C">${a}</text>`).join('');
+  if (meta != null) g += `<line x1="${L}" x2="${W - R}" y1="${y(meta)}" y2="${y(meta)}" stroke="#B8862B" stroke-dasharray="5 4"/><text x="${L + 6}" y="${y(meta) - 6}" font-size="14" text-anchor="start" fill="#B8862B">Meta ${fmt(meta)}</text>`;
+  for (const s of series) { g += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" points="${s.vals.map((v, i) => `${x(i)},${y(v)}`).join(' ')}"/>` + s.vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${s.color}"><title>${esc(s.nombre)}, año ${anios[i]}: ${fmt(v)}</title></circle>`).join(''); }
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s => s.nombre).join(', '))}">${g}</svg>${series.length > 1 ? `<div class="ley">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.nombre)}</span>`).join('')}</div>` : ''}`;
+}
+function barras({ grupos, anios, alto = 220, neg = false }) {
+  const W = 520, H = alto, L = 52, R = 14, T = 14, B = 30; const n = anios.length;
+  const tot = anios.map((_, i) => grupos.reduce((a, g) => a + Math.max(0, g.vals[i]), 0)); const negs = anios.map((_, i) => grupos.reduce((a, g) => a + Math.min(0, g.vals[i]), 0));
+  const max = Math.max(1, ...tot) * 1.08, min = neg ? Math.min(0, ...negs) * 1.08 : 0; const y = v => T + (H - T - B) * (1 - (v - min) / (max - min)); const bw = (W - L - R) / n * 0.6; const x = i => L + (W - L - R) * (i + 0.5) / n;
+  let g = [0, 0.25, 0.5, 0.75, 1].map(t => min + (max - min) * t).map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#E9E6DF"/><text x="${L - 6}" y="${y(t) + 4}" font-size="14" text-anchor="end" fill="#8A929C">${num(t)}</text>`).join('');
+  if (min < 0) g += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="#8A929C"/>`;
+  anios.forEach((a, i) => { let acc = 0, accN = 0; for (const gr of grupos) { const v = gr.vals[i]; if (v >= 0) { g += `<rect x="${x(i) - bw / 2}" y="${y(acc + v)}" width="${bw}" height="${Math.max(0, y(acc) - y(acc + v))}" fill="${gr.color}"><title>${esc(gr.nombre)}, año ${a}: ${num(v, 1)}</title></rect>`; acc += v; } else { g += `<rect x="${x(i) - bw / 2}" y="${y(accN)}" width="${bw}" height="${Math.max(0, y(accN + v) - y(accN))}" fill="${gr.color}"><title>${esc(gr.nombre)}, año ${a}: ${num(v, 1)}</title></rect>`; accN += v; } } g += `<text x="${x(i)}" y="${H - 6}" font-size="14" text-anchor="middle" fill="#8A929C">${a}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(grupos.map(s => s.nombre).join(', '))}">${g}</svg><div class="ley">${grupos.map(s => `<span><i style="background:${s.color}"></i>${esc(s.nombre)}</span>`).join('')}</div>`;
+}
+const H = () => P.s.hist; const anios = () => H().map(h => h.anio);
+function tabla(filas, cab, id) {
+  return `<div class="tabla"><table id="${id || ''}"><thead><tr>${cab.map((c, i) => `<th class="${i ? 'n' : ''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${filas.map(f => `<tr class="${f.total ? 'total' : ''}">${f.c.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const copiarBtn = id => `<button class="enlace copiar no-imp" data-copiar="${id}">Copiar la tabla</button>`;
+function enlazarCopiar(root) { root.querySelectorAll('[data-copiar]').forEach(b => b.onclick = async () => { const t = document.getElementById(b.dataset.copiar); const txt = [...t.rows].map(r => [...r.cells].map(c => c.innerText).join('\t')).join('\n'); try { await navigator.clipboard.writeText(txt); toast('Tabla copiada'); } catch (e) { toast('No se pudo copiar'); } }); }
+
+// ---------- Quién juega ----------
+function quien(el) {
+  const estado = x => { const p = leer(kP(x.id), null); const n = runsDe(x.id).length; return (p ? (p.s.anio >= ANIOS ? 'Acaba de terminar una partida' : `Va en el año ${p.s.anio + 1} de ${ANIOS}`) : 'Sin partida en curso') + (n ? ` · ${n} en el historial` : ''); };
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Bienvenida</span><h1>¿Quién juega?</h1></div></div>
+  <p class="ayuda" style="max-width:68ch">Cada persona lleva su propia partida: sus decisiones, sus resultados y su historial no se mezclan con los de las demás, aunque usen el mismo computador. Si juegan en grupo con una sola pantalla, entren con el nombre del grupo.</p>
+  ${personas.length ? `<div class="caja"><h2>Personas que han jugado en este navegador</h2><ul class="personas">${personas.map(x => `<li class="${x.id === yo ? 'on' : ''}"><div><b>${esc(x.nombre)}</b>${x.grupo ? `<span>${esc(x.grupo)}</span>` : ''}<span class="ayuda">${esc(estado(x))}</span></div>
+    <div class="acc">${x.id === yo ? '<span class="etq">Jugando ahora</span>' : `<button class="btn" data-entrar="${x.id}">Entrar</button>`}<button class="enlace" data-quitar="${x.id}">Quitar</button></div></li>`).join('')}</ul></div>` : ''}
+  <div class="dos"><div class="caja"><h2>${personas.length ? 'Soy otra persona' : 'Empezar'}</h2>
+    <label for="pNom" class="lbl-f">Nombre</label><input type="text" id="pNom" maxlength="60" placeholder="Nombre y apellido, o el nombre del grupo" autocomplete="name">
+    <label for="pGru" class="lbl-f">Grupo o Fundación (opcional)</label><input type="text" id="pGru" maxlength="80" placeholder="Grupo promotor de Yumbo">
+    ${!personas.length && (viejaP || viejasR.length) ? '<p class="ayuda" style="margin-top:8px">En este navegador hay una partida de antes. Quedará con esta persona.</p>' : ''}
+    <p class="mal" id="pErr" role="alert" style="font-size:13.5px"></p><button class="btn" id="pCrear">Entrar y jugar</button></div>
+  <div class="caja"><h2>Abrir una partida guardada</h2><p class="ayuda" style="margin-top:6px">Si descargó su partida en otro computador (archivo .json), ábrala aquí para seguir donde iba.</p>
+    <label class="btn sec" style="margin-top:8px">Escoger el archivo<input type="file" id="pArch" accept=".json,application/json" hidden></label><p class="mal" id="aErr" role="alert" style="font-size:13.5px"></p>
+    ${yo ? `<hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><h3>Llevar mi partida a otro equipo</h3><p class="ayuda" style="margin-top:6px">Descarga la partida en curso y el historial de ${esc(persona()?.nombre || '')}.</p><button class="btn sec" id="pBajar">Descargar mi partida</button>` : ''}</div></div>`;
+  $$('[data-entrar]').forEach(b => b.onclick = () => entrarComo(b.dataset.entrar));
+  $$('[data-quitar]').forEach(b => b.onclick = e => { const x = persona(b.dataset.quitar); armar(e.currentTarget, `Confirmar: borrar a ${x.nombre} y sus partidas`, () => {
+    try { localStorage.removeItem(kP(x.id)); localStorage.removeItem(kR(x.id)); } catch (er) { }
+    personas = personas.filter(y => y.id !== x.id); guardarPersonas(); if (yo === x.id) { yo = null; P = null; guardar('simft-actual', null); } pintar(); }); });
+  $('#pCrear').onclick = () => {
+    const nombre = $('#pNom').value.trim().replace(/\s+/g, ' '), grupo = $('#pGru').value.trim();
+    if (nombre.length < 2) { $('#pErr').textContent = 'Escriba un nombre para saber de quién es la partida.'; $('#pNom').focus(); return; }
+    const ya = personas.find(x => x.nombre.toLowerCase() === nombre.toLowerCase() && (x.grupo || '').toLowerCase() === grupo.toLowerCase());
+    if (ya) { entrarComo(ya.id); return; }
+    const x = { id: nuevoId(), nombre, grupo, creado: new Date().toISOString().slice(0, 10) };
+    if (!personas.length && (viejaP || viejasR.length)) { guardar(kP(x.id), viejaP); guardar(kR(x.id), viejasR); try { localStorage.removeItem('simft-partida'); localStorage.removeItem('simft-partidas'); } catch (e) { } }
+    personas.push(x); guardarPersonas(); entrarComo(x.id);
+  };
+  $('#pArch').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const err = t => { $('#aErr').textContent = t; };
+    try {
+      const d = JSON.parse(await f.text());
+      const ok = d && d.tipo === 'simulador-ft' && d.persona && typeof d.persona.nombre === 'string' && (d.partida === null || (d.partida && d.partida.s && Array.isArray(d.partida.s.hist) && PERFILES[d.partida.s.perfil])) && Array.isArray(d.historial || []);
+      if (!ok) { err('Ese archivo no es una partida del simulador.'); return; }
+      const nombre = d.persona.nombre.slice(0, 60), grupo = String(d.persona.grupo || '').slice(0, 80);
+      let x = personas.find(y => y.nombre.toLowerCase() === nombre.toLowerCase() && (y.grupo || '').toLowerCase() === grupo.toLowerCase());
+      if (!x) { x = { id: nuevoId(), nombre, grupo, creado: new Date().toISOString().slice(0, 10) }; personas.push(x); guardarPersonas(); }
+      guardar(kP(x.id), d.partida || null); guardar(kR(x.id), (d.historial || []).slice(0, 30)); toast(`Partida de ${nombre} abierta`); entrarComo(x.id);
+    } catch (er) { err('No se pudo leer el archivo. Revise que sea el .json que descargó del simulador.'); }
+  };
+  $('#pBajar') && ($('#pBajar').onclick = descargarPartida);
+}
+
+// ---------- Bienvenida ----------
+function intro(el) {
+  if (!yo) { quien(el); return; }
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Bienvenida</span><h1>Fundación Territorial en Movimiento</h1></div></div>
+  <div class="caja"><p>Ustedes coordinan durante cinco años una Fundación Territorial que está empezando. Tiene un grupo promotor comprometido, algo de reservas y el apoyo de un cooperante que acompañó el arranque, pero cuyo aporte <b>se reduce cada año</b> hasta casi desaparecer.</p>
+  <p>Cada año resuelven dos dilemas internos del grupo, escogen hasta cuatro iniciativas y deciden cuánto invertir en formar al equipo y en conocer el territorio. Los dilemas no tienen respuesta correcta: quién entra al grupo, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero. Después ven en un tablero qué pasó con la filantropía comunitaria, con el territorio y con las finanzas.</p>
+  <p class="ayuda">Cada persona lleva su propia partida. También se puede jugar en grupo, en una sola pantalla, conversando cada decisión: en ese caso entren con el nombre del grupo. Una partida dura cerca de una hora y se puede repetir con otro territorio.</p></div>
+  ${P && !terminado() ? `<div class="estado pend">Hay una partida en curso: <b>${esc(P.s.nombre)}</b>, año ${P.s.anio + 1} de ${ANIOS}. <button class="enlace" id="seguir">Continuar la partida</button></div>` : ''}
+  <div class="caja"><h2>Escojan el territorio</h2><p class="ayuda" style="margin-top:6px">Cada territorio tiene un punto de partida distinto y un evento propio en el tercer año.</p>
+    <div class="perfiles">${Object.entries(PERFILES).map(([k, p]) => `<button class="perfil" data-perfil="${k}" aria-pressed="${elegido.perfil === k}"><b>${esc(p.nombre)}</b><span>${esc(p.desc)}</span></button>`).join('')}</div>
+    <label for="nomF" style="font:600 14px var(--f-t);display:block;margin:14px 0 6px">Nombre de la Fundación (opcional)</label><input type="text" id="nomF" maxlength="60" placeholder="Fundación Territorial del Río Claro" value="${esc(elegido.nombre)}">
+    <p style="margin-top:16px"><button class="btn" id="empezar">${P && !terminado() ? 'Empezar una partida nueva' : 'Empezar la partida'}</button></p></div>`;
+  $$('[data-perfil]').forEach(b => b.onclick = () => { elegido.perfil = b.dataset.perfil; elegido.nombre = $('#nomF').value; pintar(); });
+  $('#seguir') && ($('#seguir').onclick = () => ir('decisiones'));
+  const empezar = () => { const s = M.estadoInicial(elegido.perfil, $('#nomF').value.trim()); P = { s, pend: { sel: [], formacion: 5, conocimiento: 3, evento: null }, inicio: Date.now() }; persistir(); ir('como'); };
+  $('#empezar').onclick = e => P && !terminado() ? armar(e.currentTarget, 'Confirmar: se pierde la partida en curso', empezar) : empezar();
+}
+function filantropia(el) {
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Bienvenida</span><h1>La filantropía comunitaria</h1></div></div>
+  <div class="caja"><p>En la filantropía comunitaria, la gente de un territorio aporta y decide sobre sus propios recursos: dinero, tiempo, conocimiento y relaciones. El Fondo Global para las Fundaciones Comunitarias la resume en tres elementos que se construyen juntos: <b>activos, capacidades y confianza</b>.</p>
+  <p>Una Fundación Territorial moviliza recursos del territorio y de aliados, los asigna a iniciativas locales con criterios que define la comunidad y rinde cuentas. Cuando depende de un solo cooperante, decide poco y la comunidad la ve como un proyecto más. Cuando la comunidad aporta, decide y confía, la Fundación permanece.</p>
+  <p>Ese tránsito —de depender de afuera a sostenerse en el territorio sin perder los aliados— es lo que pone a prueba este simulador.</p></div>
+  <div class="caja"><h2>De qué depende que una Fundación sea del territorio</h2><ul class="lista-res" style="margin-top:10px">
+    <li><b>Recursos del territorio:</b> qué parte de los costos se cubre con aportes de personas y empresas locales.</li>
+    <li><b>Recurrencia:</b> cuántas de las personas que donan vuelven a hacerlo.</li>
+    <li><b>Decisión comunitaria:</b> qué parte de los recursos asignados decide la comunidad, no el grupo ni los aliados.</li>
+    <li><b>Confianza:</b> cómo ve la comunidad a la Fundación: independencia, transparencia, coherencia.</li></ul>
+    <p class="ayuda">Estos cuatro elementos forman el Índice de Filantropía Comunitaria que verán en el tablero.</p></div>
+  <p><button class="btn" data-ir="como">Cómo se juega</button></p>`;
+  $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+}
+function como(el) {
+  const s0 = P ? P.s.hist[0] : M.estadoInicial(elegido.perfil).hist[0];
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Bienvenida</span><h1>Cómo se juega</h1></div></div>
+  <div class="caja"><h2>El reto</h2><p style="margin-top:8px">Durante cinco años, lleven a la Fundación a un <b>Índice de Filantropía Comunitaria de al menos ${num(META.ifc, 2)}</b> y déjenla <b>sostenible</b>: con reservas para al menos ${META.meses} meses de operación, sin un déficit grande en el último año y sin que un solo aportante represente más del ${META.dependencia} % de los ingresos.</p>
+  <p>Cada año hay una lista de iniciativas en tres etapas: <b>Grupo y gobernanza</b>, <b>Territorio y comunidad</b> y <b>Recursos y alianzas</b>. Pueden escoger hasta ${MAX_INI}. La lista cambia: algunas aparecen más adelante y otras exigen haber hecho antes otra iniciativa.</p>
+  <p>Además, cada año deciden cuánto invertir en <b>formación del equipo</b>, que sube la capacidad para sacar adelante las iniciativas, y en <b>conocer el territorio</b>, que hace más efectivas las iniciativas del territorio. Si la carga de trabajo supera la capacidad del equipo, todo rinde menos.</p>
+  <p>Entre un año y otro pasan cosas: una empresa ofrece recursos, el clima golpea, llegan las elecciones. Su respuesta también cuenta.</p>
+  <p>Y cada año aparecen <b>dos dilemas internos del grupo</b>: quién entra, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero. No tienen respuesta correcta. Escuchen las voces, discútanlo y registren cómo decidieron: por consenso, por votación o porque lo decidió la coordinación.</p></div>
+  <div class="caja"><h2>Cómo se calcula el índice</h2><p style="margin-top:8px">El Índice de Filantropía Comunitaria va de 0,10 a 1. Parte de una base de 0,10 y suma hasta 0,90 puntos según qué tan cerca está cada componente de su meta. Una Fundación con <b>0,65 o más</b> ya se sostiene en buena parte con recursos del territorio, la gente vuelve a donar, la comunidad decide y confía. Así se ve en el punto de partida:</p>${indiceHTML(s0)}</div>
+  <div class="caja"><h2>Qué son las reservas</h2><p style="margin-top:8px">Las reservas son el dinero disponible en caja. Cada año: reservas al empezar + ingresos − costos ± movimientos (por ejemplo, un fondo de emergencia o un traslado al fondo patrimonial) = reservas al cierre. Los <b>meses cubiertos</b> dicen cuánto tiempo podría funcionar la Fundación con ese dinero si no le llegara nada más. Antes de confirmar cada año verán una proyección.</p></div>
+  <div class="dos"><div class="caja"><h3>Punto de partida: tejido social</h3>${tabla([
+    { c: ['Índice de Filantropía Comunitaria', num(s0.ifc, 2)] }, { c: ['Recursos del territorio (% de los costos)', num(s0.local)] }, { c: ['Recurrencia de donantes (%)', s0.rec] }, { c: ['Decisión comunitaria (%)', s0.decCom] }, { c: ['Confianza comunitaria (%)', s0.conf] }, { c: ['Personas que donan', s0.donantes] }, { c: ['Capital natural (índice)', s0.capNat] }], ['Indicador', 'Año 0'])}</div>
+  <div class="caja"><h3>Punto de partida: finanzas (millones de pesos)</h3>${tabla([
+    { c: ['Aportes de personas', num(s0.fin.personas, 1)] }, { c: ['Empresas locales', num(s0.fin.empresas, 1)] }, { c: ['Cooperante del arranque', num(s0.fin.coop, 1)] }, { c: ['Ingresos totales', num(s0.fin.ingresos, 1)], total: 1 }, { c: ['Costos totales', num(s0.fin.costos, 1)] }, { c: ['Reservas', num(s0.reservas, 1)], total: 1 }], ['Concepto', 'Año 0'])}
+    <p class="ayuda">El aporte del cooperante baja de 60 millones a 10 en el quinto año.</p></div></div>
+  <p><button class="btn" data-ir="${P ? 'decisiones' : 'intro'}">${P ? 'Ir a las decisiones del año 1' : 'Escoger el territorio y empezar'}</button></p>`;
+  $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+}
+
+// ---------- Decisiones del año ----------
+const EFX = { local: 'Recursos del territorio', rec: 'Recurrencia', dec: 'Decisión comunitaria', conf: 'Confianza', nat: 'Capital natural', caja: 'Reservas' };
+const flecha = v => v >= 2 ? '↑↑' : v === 1 ? '↑' : v === -1 ? '↓' : '↓↓';
+const chipsEf = ef => Object.entries(ef || {}).filter(([, v]) => v).map(([k, v]) => `<span class="ef ${v > 0 ? 'sube' : 'baja'}" title="${esc(EFX[k])}: ${v > 0 ? 'sube' : 'baja'}">${esc(EFX[k])} ${flecha(v)}</span>`).join('');
+// Lo que está en juego en un dilema, sin decir hacia dónde se mueve
+const ENJUEGO = { conf: 'Confianza', rec: 'Recurrencia', capac: 'Capacidad del equipo', part: 'Participación', nuevos: 'Donantes nuevos', nat: 'Capital natural', dec: 'Decisión comunitaria', decPerm: 'Decisión comunitaria', reservas: 'Reservas', asignado: 'Reservas', empAnual: 'Recursos del territorio', opAnual: 'Costos fijos', temp: 'Ingresos y carga', carga: 'Carga de trabajo' };
+const enJuego = D => [...new Set(D.ops.flatMap(o => Object.keys(o.ef).map(k => ENJUEGO[k])))];
+function proyeccion(s, d) {
+  try { const t = M.paso(s, { sel: [...d.sel], formacion: d.formacion, conocimiento: d.conocimiento, evento: d.evento, dilemas: d.dilemas }); return t.hist.at(-1); } catch (e) { console.warn(e); return null; }
+}
+function decisiones(el) {
+  const s = P.s; const a = s.anio + 1; const d = P.pend; d.dilemas ||= {}; const disp = M.disponibles(s); const E = M.eventoDe(a, s.perfil); const DS = M.dilemasDe(a);
+  d.sel = d.sel.filter(id => disp.some(x => x.id === id && !x.falta.length));
+  const costoIni = d.sel.reduce((t, id) => t + POR_ID[id].costo, 0); const carga = M.cargaDe(s, d.sel) + M.cargaDilemas(s, d);
+  const dilListos = DS.filter(D => d.dilemas[D.id]?.op && d.dilemas[D.id]?.modo).length; const pr = proyeccion(s, d);
+  const paso = (n, t) => `<h2 class="paso"><span>${n}</span>${t}</h2>`; let k = 0;
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(s.nombre)} · ${esc(PERFILES[s.perfil].nombre)}</span><h1>Año ${a}: decisiones</h1></div><button class="enlace no-imp" data-ir="como">Repasar las reglas</button></div>
+  <div class="dec"><div>
+  ${E ? `${paso(++k, 'Lo que pasó en el territorio')}<section class="evento" aria-label="${esc(E.titulo)}"><h3>${esc(E.titulo)}</h3><p style="margin:4px 0 6px">${esc(E.texto)}</p>${E.ops.map(([t, kk]) => `<label><input type="radio" name="ev" value="${kk}" ${d.evento === kk ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</section>` : ''}
+  ${paso(++k, 'Dilemas del grupo')}<p class="ayuda" style="margin-top:-4px">Ninguna opción es la correcta: cada una gana algo y pierde algo. Discútanlo antes de elegir y registren cómo tomaron la decisión: también tiene efectos.</p>
+  ${DS.map(D => { const r = d.dilemas[D.id] || {}; return `<section class="dilema"><h3>${esc(D.titulo)}</h3><p>${esc(D.contexto)}</p>
+    <div class="voces">${D.voces.map(([n, rol, t]) => `<blockquote><p>«${esc(t)}»</p><cite>${esc(n)}, ${esc(rol)}</cite></blockquote>`).join('')}</div>
+    <p class="enjuego"><b>En juego:</b> ${enJuego(D).map(esc).join(' · ')}</p>
+    <div class="dil-ops" role="radiogroup" aria-label="${esc(D.titulo)}">${D.ops.map(o => `<label class="${r.op === o.k ? 'on' : ''}"><input type="radio" name="dl_${D.id}" value="${o.k}" ${r.op === o.k ? 'checked' : ''}><span>${esc(o.t)}</span></label>`).join('')}</div>
+    <div class="modo"><span class="lbl">¿Cómo lo decidieron?</span><div class="seg" role="group">${Object.entries(M.MODOS).map(([m, l]) => `<button type="button" data-modo="${D.id}:${m}" aria-pressed="${r.modo === m}">${l}</button>`).join('')}</div>
+      <span class="ayuda" style="font-size:12.5px">Consenso: toma más tiempo y une al grupo. Coordinación: es rápido, pero si se repite, desgasta.</span></div></section>`; }).join('')}
+  ${paso(++k, `Iniciativas del año (hasta ${MAX_INI})`)}
+  ${Object.entries(ETAPAS).map(([kk, et]) => { const l = disp.filter(i => i.et === kk); return `<section class="etapa" style="--c:${et.color}"><h3><i></i>${et.nombre}</h3>${l.length ? `<div class="inis">${l.map(i => { const on = d.sel.includes(i.id); const no = i.falta.length > 0; const Mu = M.MUESTRA[i.id] || {}; return `<div class="ini ${on ? 'on' : ''} ${no ? 'no' : ''}" style="--c:${et.color}"><span class="ico">${ICO[kk]}</span><div><h4>${esc(i.nom)}</h4>
+      <span class="meta">Cuesta ${i.costo} M${Mu.anual ? ` y ${Mu.anual} M cada año` : ''} · carga ${i.carga}</span>
+      <div class="efs">${chipsEf(Mu.ef)}</div>
+      <p class="ga"><b>Gana:</b> ${esc(Mu.gana || '')}</p><p class="ga"><b>Arriesga:</b> ${esc(Mu.arriesga || '')}</p>
+      ${abiertoInfo.has(i.id) ? `<p>${esc(i.desc)}</p>` : ''}${no ? `<div class="falta">Requiere: ${esc(i.falta.join('; '))}</div>` : ''}<button class="mas" data-info="${i.id}" aria-expanded="${abiertoInfo.has(i.id)}">${abiertoInfo.has(i.id) ? 'Menos' : 'Más información'}</button></div>${no ? '' : `<span class="marca" aria-hidden="true"></span><button class="sel" data-sel="${i.id}" aria-pressed="${on}" aria-label="${on ? 'Quitar' : 'Escoger'} ${esc(i.nom)}"></button>`}</div>`; }).join('')}</div>` : '<p class="ayuda">No hay iniciativas nuevas en esta etapa este año.</p>'}</section>`; }).join('')}
+  ${paso(++k, 'Inversión en el equipo')}
+  <div class="caja inv"><div class="rango"><label for="rF"><span>Formación del equipo</span><span id="vF">${d.formacion} M</span></label><input type="range" id="rF" min="0" max="20" step="1" value="${d.formacion}"><p class="ayuda">Cada millón sube la capacidad del equipo. Con menos de 5 M al año, la capacidad baja.</p></div>
+    <div class="rango"><label for="rK"><span>Conocer el territorio</span><span id="vK">${d.conocimiento} M</span></label><input type="range" id="rK" min="0" max="20" step="1" value="${d.conocimiento}"><p class="ayuda">Estudios, recorridos y diálogos. Hace más efectivas las iniciativas del territorio.</p></div></div>
+  </div>
+  <aside class="panel-dec"><h3>Antes de confirmar el año ${a}</h3>
+    <ul class="check-lista">${E ? `<li class="${d.evento ? 'ok' : ''}">Evento del territorio</li>` : ''}<li class="${dilListos === DS.length ? 'ok' : ''}">Dilemas del grupo: ${dilListos} de ${DS.length}</li><li class="${d.sel.length ? 'ok' : ''}">Iniciativas: ${d.sel.length} de ${MAX_INI}</li></ul>
+    ${d.sel.length ? `<ol class="sel-lista">${d.sel.map(id => `<li>${esc(POR_ID[id].nom)}</li>`).join('')}</ol>` : ''}
+    <h4 class="mini">Reservas proyectadas</h4>
+    ${pr ? `<div class="flujo"><div><span>Reservas al empezar</span><b>${num(s.reservas, 1)}</b></div><div><span>+ Ingresos del año</span><b>${num(pr.fin.ingresos, 1)}</b></div><div><span>− Costos del año</span><b>${num(pr.fin.costos, 1)}</b></div>${pr.movs.map(m => `<div><span>${m.v > 0 ? '+' : '−'} ${esc(m.txt)}</span><b>${num(Math.abs(m.v), 1)}</b></div>`).join('')}<div class="tot ${pr.reservas < 0 ? 'neg' : ''}"><span>= Reservas al cierre</span><b>${num(pr.reservas, 1)} M</b></div><div><span>Alcanzan para</span><b>${num(Math.max(0, pr.meses), 1)} meses</b></div></div>
+      <p class="ayuda" style="font-size:12.5px">Millones de pesos. Se calcula con lo que han decidido hasta ahora. Costos del año: operación ${num(pr.fin.operacion, 0)}, iniciativas ${num(pr.fin.programas, 0)}, equipo ${num(pr.fin.formacion + pr.fin.conocimiento, 0)}, asignado a la comunidad ${num(pr.fin.asignado, 0)}${pr.fin.ejecucion ? `, ejecución de proyectos ${num(pr.fin.ejecucion, 0)}` : ''}.</p>` : ''}
+    <div style="margin-top:10px"><div class="fila-d" style="border:0"><span>Carga de trabajo / capacidad</span><b>${carga} / ${Math.round(s.capac)}</b></div><div class="carga"><i class="${carga > s.capac ? 'alta' : ''}" style="width:${Math.min(100, carga / Math.max(1, s.capac) * 100)}%"></i></div>
+      <p class="ayuda" style="font-size:12.5px">${carga > s.capac ? 'La carga supera la capacidad: las iniciativas rendirán menos y el grupo se cansa.' : 'El equipo puede con esta carga.'} Incluye lo que dejan iniciativas y dilemas anteriores.</p></div>
+    <p class="mal" id="decErr" role="alert" style="font-size:13.5px"></p>
+    <button class="btn" id="confirmar" style="width:100%">Confirmar las decisiones del año ${a}</button></aside></div>`;
+  const repintar = () => { const y = scrollY; persistir(); pintar(); scrollTo({ top: y }); };
+  $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir));
+  $$('[data-info]').forEach(b => b.onclick = () => { const kk = b.dataset.info; abiertoInfo.has(kk) ? abiertoInfo.delete(kk) : abiertoInfo.add(kk); repintar(); });
+  $$('[data-sel]').forEach(b => b.onclick = () => { const id = b.dataset.sel; if (d.sel.includes(id)) d.sel = d.sel.filter(x => x !== id); else if (d.sel.length >= MAX_INI) { toast(`Pueden escoger hasta ${MAX_INI} iniciativas por año`); return; } else d.sel.push(id); repintar(); });
+  $$('input[name=ev]').forEach(r => r.onchange = () => { d.evento = r.value; repintar(); });
+  $$('input[name^=dl_]').forEach(r => r.onchange = () => { const id = r.name.slice(3); d.dilemas[id] = { ...(d.dilemas[id] || {}), op: r.value }; repintar(); });
+  $$('[data-modo]').forEach(b => b.onclick = () => { const [id, m] = b.dataset.modo.split(':'); d.dilemas[id] = { ...(d.dilemas[id] || {}), modo: m }; repintar(); });
+  $('#rF').oninput = e => { d.formacion = +e.target.value; $('#vF').textContent = d.formacion + ' M'; }; $('#rF').onchange = repintar;
+  $('#rK').oninput = e => { d.conocimiento = +e.target.value; $('#vK').textContent = d.conocimiento + ' M'; }; $('#rK').onchange = repintar;
+  $('#confirmar').onclick = e => {
+    const err = t => { $('#decErr').textContent = t; };
+    if (E && !d.evento) { err('Falta decidir cómo responder a lo que pasó en el territorio.'); $('.evento').scrollIntoView({ behavior: 'smooth' }); return; }
+    const falta = DS.find(D => !d.dilemas[D.id]?.op || !d.dilemas[D.id]?.modo); if (falta) { err(`Falta resolver el dilema «${falta.titulo}» y registrar cómo lo decidieron.`); [...$$('.dilema')][DS.indexOf(falta)].scrollIntoView({ behavior: 'smooth' }); return; }
+    if (!d.sel.length && !e.currentTarget.dataset.armado) { armar(e.currentTarget, 'Confirmar sin iniciativas', () => { }); err('No escogieron ninguna iniciativa. Si quieren seguir así, vuelvan a pulsar el botón.'); return; }
+    P.s = M.paso(s, { sel: [...d.sel], formacion: d.formacion, conocimiento: d.conocimiento, evento: d.evento, dilemas: d.dilemas });
+    P.pend = { sel: [], formacion: d.formacion, conocimiento: d.conocimiento, evento: null, dilemas: {} };
+    if (terminado()) { const runs = runsDe(); const ev = M.evaluar(P.s); const h = P.s.hist.at(-1); runs.unshift({ fecha: new Date().toISOString().slice(0, 10), nombre: P.s.nombre, perfil: P.s.perfil, ifc: h.ifc, capNat: h.capNat, reservas: h.reservas, meses: h.meses, depend: h.depend, metas: ev.n, decisiones: P.s.dec.map(x => x.id), dilemas: (P.s.modos || []).map(m => [m.id, P.s.d[m.id], m.modo]) }); guardar(kR(yo), runs.slice(0, 30)); }
+    persistir(); ir('general');
+  };
+}
+
+// ---------- Índice y reservas explicados ----------
+const COL_COMP = { local: '#B8862B', rec: '#4D78B5', decCom: '#3E672F', conf: '#C42F4B' };
+function indiceHTML(h, completo = true) {
+  const D = M.desglose(h); let x = 0.1;
+  const seg = D.map(c => { const w = c.aporte * 100; const html = `<i style="left:${x * 100}%;width:${w}%;background:${COL_COMP[c.k]}" title="${esc(c.nombre)}: ${num(c.aporte, 2)}"></i>`; x += c.aporte; return html; }).join('');
+  return `<div class="indice"><div class="ind-barra-g" role="img" aria-label="Índice ${num(h.ifc, 2)} de 1"><i class="base" style="left:0;width:10%" title="Base 0,10"></i>${seg}<b class="meta" style="left:${META.ifc * 100}%"><span>Meta ${num(META.ifc, 2)}</span></b></div>
+    <div class="escala"><span>0</span><span>0,5</span><span>1</span></div>
+    ${completo ? '' : `<ul class="ley-ind"><li><i class="pt" style="background:#C9C5BB"></i>Base<b>0,10</b></li>${D.map(c => `<li><i class="pt" style="background:${COL_COMP[c.k]}"></i>${esc(c.nombre)}: ${num(c.valor)}${c.unidad === 'de 100' ? ' de 100' : ' %'} (meta ${c.meta})<b>${num(c.aporte, 2)} de ${num(c.max, 2)}</b></li>`).join('')}<li class="tot">Índice<b>${num(h.ifc, 2)}</b></li></ul>`}
+    ${completo ? `<div class="tabla"><table><thead><tr><th>Componente</th><th>Qué mide</th><th class="n">Valor</th><th class="n">Meta</th><th class="n">Aporta al índice</th></tr></thead><tbody>
+      <tr><td><i class="pt" style="background:#C9C5BB"></i>Base</td><td class="ayuda">Toda Fundación parte de aquí</td><td></td><td></td><td class="n">0,10</td></tr>
+      ${D.map(c => `<tr><td><i class="pt" style="background:${COL_COMP[c.k]}"></i>${esc(c.nombre)}</td><td class="ayuda" style="white-space:normal;min-width:220px">${esc(c.que)}</td><td class="n">${num(c.valor)} ${c.unidad === 'de 100' ? '' : '%'}</td><td class="n">${c.meta}${c.unidad === 'de 100' ? '' : ' %'}</td><td class="n"><b>${num(c.aporte, 2)}</b> de ${num(c.max, 3).replace(/0$/, '')}</td></tr>`).join('')}
+      <tr class="total"><td>Índice</td><td></td><td></td><td></td><td class="n">${num(h.ifc, 2)}</td></tr></tbody></table></div>` : ''}</div>`;
+}
+function reservasHTML(u) {
+  return `<div class="flujo grande"><div><span>Reservas al empezar el año</span><b>${num(u.reservasIni, 1)}</b></div><div><span>+ Ingresos del año</span><b>${num(u.fin.ingresos, 1)}</b></div><div><span>− Costos del año</span><b>${num(u.fin.costos, 1)}</b></div>
+    ${u.movs.map(m => `<div><span>${m.v > 0 ? '+' : '−'} ${esc(m.txt)}</span><b>${num(Math.abs(m.v), 1)}</b></div>`).join('')}
+    <div class="tot ${u.reservas < 0 ? 'neg' : ''}"><span>= Reservas al cierre</span><b>${num(u.reservas, 1)} M</b></div>
+    <div><span>Costo de un mes de operación</span><b>${num(u.fin.costos / 12, 1)} M</b></div><div class="tot"><span>Meses que alcanzan las reservas</span><b>${num(Math.max(0, u.meses), 1)}</b></div></div>
+    <p class="ayuda" style="margin-top:8px">Las reservas son el dinero disponible en caja. Los meses cubiertos dicen cuánto tiempo podría funcionar la Fundación con ese dinero si dejaran de llegar recursos. ${u.fondoPat ? `Aparte, el fondo patrimonial tiene ${num(u.fondoPat, 1)} M que no se gastan: solo sus rendimientos.` : ''}</p>`;
+}
+
+// ---------- Tablero ----------
+const delta = (a, b, d = 0, suf = '') => { const x = a - b; return `<em class="${x > 0 ? 'sube' : x < 0 ? 'baja' : ''}">${x > 0 ? '+' : ''}${num(x, d)}${suf} frente al año anterior</em>`; };
+function general(el) {
+  const s = P.s; const h = H(); const u = h.at(-1), p = h.at(-2), o = h[0]; const fin = terminado(); const ev = M.evaluar(s);
+  const cambio = (x, y, d, unidad) => `${x >= y ? 'subió' : 'bajó'} ${num(Math.abs(x - y), d)}${unidad}`;
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(s.nombre)} · ${esc(PERFILES[s.perfil].nombre)}</span><h1>Año ${s.anio}: tablero general</h1></div>${fin ? '<button class="btn" data-ir="resumen">Ver el resumen del juego</button>' : `<button class="btn" data-ir="decisiones">Pasar a las decisiones del año ${s.anio + 1}</button>`}</div>
+  ${fin ? `<div class="estado ${ev.n === 3 ? 'ok' : 'pend'}"><b>El juego terminó.</b> ${esc(ev.texto)}</div>` : ''}
+  <div class="kpis"><div class="kpi"><span>Índice de Filantropía Comunitaria</span><b>${num(u.ifc, 2)}</b>${delta(u.ifc, p.ifc, 2)}</div><div class="kpi"><span>Capital natural</span><b>${u.capNat}</b>${delta(u.capNat, p.capNat)}</div><div class="kpi"><span>Resultado del año (M)</span><b>${num(u.fin.resultado, 1)}</b>${delta(u.fin.resultado, p.fin.resultado, 1)}</div><div class="kpi"><span>Reservas (meses de operación)</span><b>${num(u.meses, 1)}</b>${delta(u.meses, p.meses, 1)}</div></div>
+  <div class="caja"><h3>Lo que muestra el año ${s.anio}</h3><ul class="lista-res" style="margin-top:8px">
+    <li>El Índice de Filantropía Comunitaria es ${num(u.ifc, 2)}: ${cambio(u.ifc, p.ifc, 2, '')} frente al año anterior y ${cambio(u.ifc, o.ifc, 2, '')} desde el comienzo.</li>
+    <li>El capital natural ${cambio(u.capNat, p.capNat, 0, ' puntos')} este año. Se apoyaron ${u.ini} iniciativas comunitarias (${u.iniAcum} en total).</li>
+    <li>El resultado del año fue de ${num(u.fin.resultado, 1)} millones y las reservas quedaron en ${num(u.reservas, 1)} millones, para ${num(u.meses, 1)} meses de operación. El mayor aportante representa el ${u.depend} % de los ingresos.</li></ul></div>
+  <div class="dos"><div class="caja"><h3>Cómo se compone el índice</h3>${indiceHTML(u, false)}<button class="enlace" data-ir="tejido">Ver el detalle de cada componente</button></div>
+    <div class="caja"><h3>Reservas: de dónde a dónde (millones)</h3>${reservasHTML(u)}</div></div>
+  ${s.fbDil?.length ? `<h2 style="margin:20px 0 10px">Lo que pasó con sus dilemas</h2><div class="fbs">${s.fbDil.map(f => `<div class="fb" style="--c:#7A5C99"><h4>${esc(f.titulo)}</h4><p style="margin-bottom:6px"><b>${esc(f.op)}</b> · ${esc(M.MODOS[f.modo])}</p><p>${esc(f.txt)}</p></div>`).join('')}</div>` : ''}
+  <h2 style="margin:20px 0 10px">Resultado de las iniciativas</h2>
+  ${s.fb.length ? `<div class="fbs">${s.fb.map(f => { const I = POR_ID[f.id]; return `<div class="fb" style="--c:${ETAPAS[I.et].color}"><span class="ico">${ICO[I.et]}</span><h4>${esc(I.nom)}</h4><p>${esc(f.txt)}</p></div>`; }).join('')}</div>` : '<div class="vacio">Este año no escogieron iniciativas nuevas.</div>'}
+  ${s.fbPrev.length ? `<h2 style="margin:22px 0 8px">Sobre decisiones de años anteriores</h2><ul class="notas">${s.fbPrev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+  ${s.fbExtra.length ? `<h2 style="margin:22px 0 8px">Otras observaciones</h2><ul class="notas">${s.fbExtra.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+  <div class="tres" style="margin-top:18px"><div class="graf"><h4>Índice de Filantropía Comunitaria</h4>${lineas({ series: [{ nombre: 'Índice', color: '#1C2F4E', vals: h.map(x => x.ifc) }], max: 1, meta: META.ifc, fmt: v => num(v, 2), anios: anios() })}</div>
+    <div class="graf"><h4>Capital natural</h4>${lineas({ series: [{ nombre: 'Capital natural', color: '#3E672F', vals: h.map(x => x.capNat) }], max: 100, anios: anios() })}</div>
+    <div class="graf"><h4>Resultado del año y reservas (millones)</h4>${barras({ grupos: [{ nombre: 'Resultado', color: '#4D78B5', vals: h.map(x => x.fin.resultado) }], anios: anios(), neg: true })}${lineas({ series: [{ nombre: 'Reservas', color: '#B8862B', vals: h.map(x => x.reservas) }], min: Math.min(0, ...h.map(x => x.reservas)), max: Math.max(10, ...h.map(x => x.reservas)) * 1.1, anios: anios(), alto: 150 })}</div></div>
+  <div class="caja" style="margin-top:16px"><h3>Desempeño general</h3>${tabla([
+    { c: ['Índice de Filantropía Comunitaria', ...h.map(x => num(x.ifc, 2))] }, { c: ['Capital natural', ...h.map(x => x.capNat)] }, { c: ['Resultado del año (M)', ...h.map(x => num(x.fin.resultado, 1))] }, { c: ['Reservas (M)', ...h.map(x => num(x.reservas, 1))] }, { c: ['Meses de operación cubiertos', ...h.map(x => num(x.meses, 1))] }, { c: ['Dependencia del mayor aportante (%)', ...h.map(x => x.depend)] }], ['Año', ...anios()], 'tGen')}${copiarBtn('tGen')}</div>`;
+  $$('[data-ir]').forEach(b => b.onclick = () => ir(b.dataset.ir)); enlazarCopiar(el);
+}
+function tejido(el) {
+  const h = H(); const u = h.at(-1);
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(P.s.nombre)}</span><h1>Año ${P.s.anio}: tejido social</h1></div></div>
+  <p class="ayuda" style="max-width:75ch">El Índice de Filantropía Comunitaria combina cuatro elementos: la parte de los costos que cubre el territorio, la recurrencia de quienes donan, la parte de los recursos que decide la comunidad y la confianza comunitaria. Va de 0,1 a 1; la meta es ${num(META.ifc, 2)}.</p>
+  <div class="caja"><h3>Cómo se compone el índice este año</h3>${indiceHTML(u)}</div>
+  <div class="dos"><div class="graf"><h4>Índice de Filantropía Comunitaria</h4>${lineas({ series: [{ nombre: 'Índice', color: '#1C2F4E', vals: h.map(x => x.ifc) }], max: 1, meta: META.ifc, fmt: v => num(v, 2), anios: anios() })}</div>
+    <div class="graf"><h4>Componentes del índice (%)</h4>${lineas({ series: [{ nombre: 'Recursos del territorio', color: '#B8862B', vals: h.map(x => Math.min(120, x.local)) }, { nombre: 'Recurrencia', color: '#4D78B5', vals: h.map(x => x.rec) }, { nombre: 'Decisión comunitaria', color: '#3E672F', vals: h.map(x => x.decCom) }, { nombre: 'Confianza', color: '#C42F4B', vals: h.map(x => x.conf) }], max: 120, anios: anios() })}</div></div>
+  <div class="dos" style="margin-top:16px"><div class="graf"><h4>Personas que donan y que participan en decisiones</h4>${lineas({ series: [{ nombre: 'Personas que donan', color: '#1C2F4E', vals: h.map(x => x.donantes) }, { nombre: 'Personas que participan', color: '#3E672F', vals: h.map(x => x.part) }], max: Math.max(50, ...h.map(x => Math.max(x.donantes, x.part))) * 1.1, anios: anios() })}</div>
+    <div class="graf"><h4>Capacidad del equipo y conocimiento del territorio</h4>${lineas({ series: [{ nombre: 'Capacidad del equipo', color: '#4D78B5', vals: h.map(x => x.capac) }, { nombre: 'Conocimiento del territorio', color: '#B8862B', vals: h.map(x => x.conoc) }], max: 100, anios: anios() })}</div></div>
+  <div class="caja" style="margin-top:16px"><h3>Tejido social por año</h3>${tabla([
+    { c: ['Índice de Filantropía Comunitaria', ...h.map(x => num(x.ifc, 2))], total: 1 }, { c: ['Recursos del territorio (% de los costos)', ...h.map(x => num(x.local))] }, { c: ['Recurrencia de donantes (%)', ...h.map(x => x.rec)] }, { c: ['Decisión comunitaria (%)', ...h.map(x => x.decCom)] }, { c: ['Confianza comunitaria (%)', ...h.map(x => x.conf)] },
+    { c: ['Personas que donan', ...h.map(x => x.donantes)] }, { c: ['Personas que participan en decisiones', ...h.map(x => x.part)] }, { c: ['Capacidad del equipo', ...h.map(x => x.capac)] }, { c: ['Conocimiento del territorio', ...h.map(x => x.conoc)] }], ['Año', ...anios()], 'tTej')}${copiarBtn('tTej')}</div>`;
+  enlazarCopiar(el);
+}
+function territorio(el) {
+  const h = H();
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(P.s.nombre)}</span><h1>Año ${P.s.anio}: territorio</h1></div></div>
+  <p class="ayuda" style="max-width:75ch">El capital natural resume el estado del agua, los suelos y los ecosistemas de los que depende la vida del territorio (0 a 100). En el simulador cambia con las iniciativas de la Fundación y con los eventos del clima; en la realidad influyen muchos otros factores.</p>
+  <div class="dos"><div class="graf"><h4>Capital natural</h4>${lineas({ series: [{ nombre: 'Capital natural', color: '#3E672F', vals: h.map(x => x.capNat) }], max: 100, anios: anios() })}</div>
+    <div class="graf"><h4>Iniciativas comunitarias apoyadas por año</h4>${barras({ grupos: [{ nombre: 'Iniciativas apoyadas', color: '#3E672F', vals: h.map(x => x.ini) }], anios: anios() })}</div></div>
+  <div class="caja" style="margin-top:16px"><h3>Territorio por año</h3>${tabla([
+    { c: ['Capital natural', ...h.map(x => x.capNat)] }, { c: ['Iniciativas apoyadas en el año', ...h.map(x => x.ini)] }, { c: ['Iniciativas apoyadas (acumulado)', ...h.map(x => x.iniAcum)] }, { c: ['Recursos asignados a la comunidad (M)', ...h.map(x => num(x.fin.asignado, 1))] }, { c: ['Decisión comunitaria (%)', ...h.map(x => x.decCom)] }], ['Año', ...anios()], 'tTer')}${copiarBtn('tTer')}</div>`;
+  enlazarCopiar(el);
+}
+function finanzas(el) {
+  const h = H(); const F = k => h.map(x => x.fin[k]);
+  const ING = [['personas', 'Aportes de personas', '#1C2F4E'], ['empresas', 'Empresas locales', '#B8862B'], ['coop', 'Cooperación', '#4D78B5'], ['bio', 'Fondo Biorregional', '#3E672F'], ['contrato', 'Contratos públicos', '#8A929C'], ['rend', 'Rendimientos del fondo patrimonial', '#E8A0AE']];
+  const COS = [['operacion', 'Operación (equipo y sede)'], ['formacion', 'Formación del equipo'], ['conocimiento', 'Conocer el territorio'], ['programas', 'Iniciativas del año'], ['asignado', 'Recursos asignados a la comunidad'], ['ejecucion', 'Ejecución de proyectos y contratos']];
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(P.s.nombre)}</span><h1>Año ${P.s.anio}: desempeño financiero</h1></div></div>
+  <p class="ayuda">Montos en millones de pesos. El aporte del cooperante del arranque baja cada año.</p>
+  <div class="dos"><div class="graf"><h4>Ingresos por fuente</h4>${barras({ grupos: ING.map(([k, n, c]) => ({ nombre: n, color: c, vals: F(k) })), anios: anios() })}</div>
+    <div class="graf"><h4>Dependencia del mayor aportante (%)</h4>${lineas({ series: [{ nombre: 'Dependencia', color: '#C42F4B', vals: h.map(x => x.depend) }], max: 100, meta: META.dependencia, anios: anios() })}</div></div>
+  <div class="caja" style="margin-top:16px"><h3>Estado de resultados</h3>${tabla([
+    ...ING.map(([k, n]) => ({ c: [n, ...F(k).map(v => num(v, 1))] })), { c: ['Ingresos totales', ...F('ingresos').map(v => num(v, 1))], total: 1 },
+    ...COS.map(([k, n]) => ({ c: [n, ...F(k).map(v => num(v, 1))] })), { c: ['Costos totales', ...F('costos').map(v => num(v, 1))], total: 1 },
+    { c: ['Resultado del año', ...F('resultado').map(v => num(v, 1))], total: 1 }], ['Año', ...anios()], 'tFin')}${copiarBtn('tFin')}</div>
+  <div class="caja"><h3>Reservas y sostenibilidad</h3>${tabla([
+    { c: ['Reservas al cierre (M)', ...h.map(x => num(x.reservas, 1))] }, { c: ['Meses de operación cubiertos', ...h.map(x => num(x.meses, 1))] }, { c: ['Fondo patrimonial (M)', ...h.map(x => num(x.fondoPat, 1))] }, { c: ['Dependencia del mayor aportante (%)', ...h.map(x => x.depend)] }], ['Año', ...anios()], 'tRes')}${copiarBtn('tRes')}</div>`;
+  enlazarCopiar(el);
+}
+
+// ---------- Resumen ----------
+const IMP_TXT = { Depende: 'Depende de lo anterior' };
+function resumen(el) {
+  const s = P.s; const h = H(); const ev = M.evaluar(s); const fin = terminado(); const u = h.at(-1);
+  const decs = s.dec.map(d => ({ ...d, I: POR_ID[d.id] }));
+  const prom = k => { const v = h.slice(1).map(x => x.fin[k]); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+  el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(PERFILES[s.perfil].nombre)}</span><h1>${esc(s.nombre)}: resumen del juego</h1><p class="ayuda" style="margin:4px 0 0">Jugó: ${esc(persona()?.nombre || '')}${persona()?.grupo ? ' · ' + esc(persona().grupo) : ''}</p></div><div class="no-imp" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sec" id="csv">Descargar CSV</button><button class="btn sec" id="json">Descargar la partida</button><button class="btn sec" onclick="print()">Imprimir</button><button class="btn" id="nueva">Nueva partida</button></div></div>
+  ${fin ? `<div class="estado ${ev.n === 3 ? 'ok' : 'pend'}">${esc(ev.texto)}</div>
+  <div class="caja"><h3>Metas</h3><div class="meta-lista">
+    <div><b class="${ev.ok.ifc ? 'ok' : 'mal'}">${ev.ok.ifc ? 'Cumplida' : 'No cumplida'}</b><span>Índice de Filantropía Comunitaria de al menos ${num(META.ifc, 2)}: llegó a ${num(u.ifc, 2)}.</span></div>
+    <div><b class="${ev.ok.meses ? 'ok' : 'mal'}">${ev.ok.meses ? 'Cumplida' : 'No cumplida'}</b><span>Reservas para al menos ${META.meses} meses y sin un déficit mayor al ${META.deficit} % de los costos: ${num(u.meses, 1)} meses; resultado del último año ${num(u.fin.resultado, 1)} millones.</span></div>
+    <div><b class="${ev.ok.depend ? 'ok' : 'mal'}">${ev.ok.depend ? 'Cumplida' : 'No cumplida'}</b><span>Ningún aportante con más del ${META.dependencia} % de los ingresos: el mayor representa el ${u.depend} %.</span></div></div></div>` : `<div class="estado pend">La partida va en el año ${s.anio} de ${ANIOS}. El resumen se completa al terminar el quinto año.</div>`}
+  <div class="caja"><h3>Decisiones</h3>${decs.length ? tabla(decs.map(d => ({ c: [`<span style="color:${ETAPAS[d.I.et].color}">${ICO[d.I.et]}</span> ${esc(d.I.nom)}`, esc(ETAPAS[d.I.et].nombre), d.anio, ...d.I.imp.map(v => `<span class="chip ${v}">${esc(IMP_TXT[v] || v)}</span>`)] })), ['Iniciativa', 'Etapa', 'Año', 'Impacto en el índice', 'Impacto en el territorio', 'Impacto en las finanzas'], 'tDec').replace(/<td class="n">/g, '<td>').replace(/<th class="n">/g, '<th>') : '<div class="vacio">Todavía no hay decisiones.</div>'}
+    ${decs.length ? copiarBtn('tDec') : ''}
+    <p class="ayuda" style="margin-top:10px">Inversión promedio por año en formación del equipo: ${num(prom('formacion'), 1)} millones. En conocer el territorio: ${num(prom('conocimiento'), 1)} millones.</p>
+    ${Object.keys(s.ev).length ? `<p class="ayuda">Respuestas a los eventos: ${Object.entries(s.ev).map(([k, v]) => { const a = { empresa: 2, clima: 3, elecciones: 4, sucesion: 5 }[k]; const E = M.eventoDe(a, s.perfil); return `<b>${esc(E.titulo)}</b>: ${esc(E.ops.find(o => o[1] === v)[0].toLowerCase())}`; }).join('; ')}.</p>` : ''}</div>
+  ${(s.modos || []).length ? `<div class="caja"><h3>Dilemas del grupo</h3>${tabla(s.modos.map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return { c: [m.anio, esc(D.titulo), esc(D.ops.find(o => o.k === s.d[m.id]).t), esc(M.MODOS[m.modo])] }; }), ['Año', 'Dilema', 'Decisión', 'Cómo lo decidieron'], 'tDil').replace(/<td class="n">/g, '<td>').replace(/<th class="n">/g, '<th>')}${copiarBtn('tDil')}
+    <p class="ayuda" style="margin-top:8px">${Object.entries(M.MODOS).map(([k, l]) => `${l}: ${s.modos.filter(m => m.modo === k).length}`).join(' · ')}</p></div>` : ''}
+  <div class="dos"><div class="caja"><h3>Tejido social y territorio</h3>${tabla([
+    { c: ['Índice de Filantropía Comunitaria', ...h.map(x => num(x.ifc, 2))] }, { c: ['Recursos del territorio (%)', ...h.map(x => num(x.local))] }, { c: ['Recurrencia (%)', ...h.map(x => x.rec)] }, { c: ['Decisión comunitaria (%)', ...h.map(x => x.decCom)] }, { c: ['Confianza (%)', ...h.map(x => x.conf)] }, { c: ['Capital natural', ...h.map(x => x.capNat)] }], ['Año', ...anios()], 'tR1')}</div>
+    <div class="caja"><h3>Finanzas (millones)</h3>${tabla([
+    { c: ['Ingresos', ...h.map(x => num(x.fin.ingresos, 1))] }, { c: ['Costos', ...h.map(x => num(x.fin.costos, 1))] }, { c: ['Resultado', ...h.map(x => num(x.fin.resultado, 1))], total: 1 }, { c: ['Reservas', ...h.map(x => num(x.reservas, 1))] }, { c: ['Meses cubiertos', ...h.map(x => num(x.meses, 1))] }, { c: ['Dependencia (%)', ...h.map(x => x.depend)] }], ['Año', ...anios()], 'tR2')}</div></div>
+  <div class="caja"><h3>Para conversar después de jugar</h3><ol class="lista-res" style="margin-top:8px">
+    <li>¿Qué decisión pesó más en el resultado? ¿La tomarían igual en su territorio?</li>
+    <li>¿Cuándo se dieron cuenta de que el aporte del cooperante iba a terminar? ¿Qué hicieron a tiempo y qué no?</li>
+    <li>¿En qué momento la confianza de la comunidad subió o bajó? ¿Qué la movió?</li>
+    <li>¿Qué tensión vivieron entre hacer muchas cosas y tener la capacidad para hacerlas bien?</li>
+    <li>¿Cuál dilema les costó más? ¿Quién cedió y por qué? ¿Cómo se habría resuelto en su grupo real?</li>
+    <li>¿Qué de lo que jugaron se parece a lo que está viviendo su grupo promotor hoy?</li></ol>
+    <p class="ayuda">El simulador simplifica la realidad para provocar la conversación. Sus números no son una predicción.</p></div>`;
+  enlazarCopiar(el);
+  const nueva = () => { P = null; persistir(); ir('intro'); };
+  $('#nueva').onclick = e => terminado() ? nueva() : armar(e.currentTarget, 'Confirmar: se pierde la partida en curso', nueva);
+  $('#csv').onclick = async () => {
+    const filas = [['Persona', persona()?.nombre || ''], ['Grupo', persona()?.grupo || ''], ['Fundación', s.nombre], ['Territorio', PERFILES[s.perfil].nombre], [], ['Año', ...anios()], ['Índice de Filantropía Comunitaria', ...h.map(x => x.ifc)], ['Recursos del territorio (%)', ...h.map(x => x.local)], ['Recurrencia (%)', ...h.map(x => x.rec)], ['Decisión comunitaria (%)', ...h.map(x => x.decCom)], ['Confianza (%)', ...h.map(x => x.conf)], ['Personas que donan', ...h.map(x => x.donantes)], ['Capital natural', ...h.map(x => x.capNat)], ['Ingresos (M)', ...h.map(x => x.fin.ingresos)], ['Costos (M)', ...h.map(x => x.fin.costos)], ['Resultado (M)', ...h.map(x => x.fin.resultado)], ['Reservas (M)', ...h.map(x => x.reservas)], ['Dependencia (%)', ...h.map(x => x.depend)], [], ['Iniciativa', 'Etapa', 'Año', 'Impacto en el índice', 'Impacto en el territorio', 'Impacto en las finanzas'], ...decs.map(d => [d.I.nom, ETAPAS[d.I.et].nombre, d.anio, ...d.I.imp.map(v => IMP_TXT[v] || v)]), [], ['Año', 'Dilema', 'Decisión', 'Cómo lo decidieron'], ...(s.modos || []).map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return [m.anio, D.titulo, D.ops.find(o => o.k === s.d[m.id]).t, M.MODOS[m.modo]]; })];
+    const csv = '\ufeff' + filas.map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    bajar(`simulador-${slug(persona()?.nombre)}-${slug(s.nombre)}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  };
+  $('#json').onclick = descargarPartida;
+}
+function partidas(el) {
+  const otras = personas.length > 1;
+  const runs = verTodas ? personas.flatMap(x => runsDe(x.id).map(r => ({ ...r, quien: x.nombre }))).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))) : runsDe();
+  const cab = ['Fecha', ...(verTodas ? ['Persona'] : []), 'Fundación', 'Territorio', 'Índice final', 'Capital natural', 'Reservas (M)', 'Meses', 'Dependencia', 'Metas'];
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Resultados</span><h1>${verTodas ? 'Partidas de todas las personas' : 'Mis partidas anteriores'}</h1></div>${!verTodas && runs.length ? '<button class="btn sec" id="borrarRuns">Borrar mi historial</button>' : ''}</div>
+  <p class="ayuda">${verTodas ? 'Todas las partidas terminadas en este navegador, de cada persona que ha jugado aquí. Sirven para comparar estrategias en un taller.' : `Partidas terminadas por ${esc(persona()?.nombre || '')}. Se guardan en este navegador; para llevarlas a otro equipo, descargue la partida desde «Quién juega».`}</p>
+  ${otras ? `<div class="seg no-imp" role="group" style="margin-bottom:12px"><button type="button" data-todas="0" aria-pressed="${!verTodas}">Solo las mías</button><button type="button" data-todas="1" aria-pressed="${verTodas}">Todas las personas (${personas.length})</button></div>` : ''}
+  ${runs.length ? `<div class="caja">${tabla(runs.map(r => ({ c: [esc(r.fecha), ...(verTodas ? [esc(r.quien)] : []), esc(r.nombre), esc(PERFILES[r.perfil]?.nombre || r.perfil), num(r.ifc, 2), r.capNat, num(r.reservas, 1), num(r.meses, 1), r.depend + ' %', `${r.metas} de 3`] })), cab, 'tRuns')}${copiarBtn('tRuns')}</div>` : '<div class="vacio">Todavía no hay partidas terminadas.</div>'}`;
+  enlazarCopiar(el);
+  $$('[data-todas]').forEach(b => b.onclick = () => { verTodas = b.dataset.todas === '1'; pintar(); });
+  $('#borrarRuns') && ($('#borrarRuns').onclick = e => armar(e.currentTarget, 'Confirmar: borrar mi historial', () => { guardar(kR(yo), []); pintar(); }));
+}
+function glosario(el) {
+  const G = [
+    ['Índice de Filantropía Comunitaria', 'Indicador del simulador que va de 0,1 a 1. Combina la parte de los costos cubierta con recursos del territorio, la recurrencia de donantes, la decisión comunitaria y la confianza.'],
+    ['Recursos del territorio', 'Aportes de personas y empresas locales. En el simulador se miden como porcentaje de los costos de la Fundación.'],
+    ['Recurrencia de donantes', 'Porcentaje de las personas que donaron y vuelven a hacerlo al año siguiente.'],
+    ['Decisión comunitaria', 'Parte de los recursos asignados que decide un comité de la comunidad, distinto al grupo promotor y a los aliados.'],
+    ['Confianza comunitaria', 'Cómo ve la comunidad a la Fundación: independencia, transparencia y coherencia entre lo que dice y lo que hace.'],
+    ['Capital natural', 'El agua, los suelos, los bosques y la biodiversidad de los que depende la vida del territorio.'],
+    ['Capacidad del equipo', 'Cuánto trabajo puede sacar adelante el equipo. Sube con la formación y una dirección dedicada; baja con el cansancio.'],
+    ['Carga de trabajo', 'El esfuerzo que exigen las iniciativas del año y las que siguen funcionando de años anteriores.'],
+    ['Dependencia del mayor aportante', 'Porcentaje de los ingresos que viene de la fuente más grande. Si es muy alto, la Fundación queda expuesta si ese aportante se retira.'],
+    ['Meses de operación cubiertos', 'Cuántos meses podría funcionar la Fundación con sus reservas si no recibiera nuevos ingresos.'],
+    ['Fondo patrimonial', 'Recursos que se invierten para que sus rendimientos sostengan la operación año tras año.'],
+    ['Régimen Tributario Especial (RTE)', 'Régimen del impuesto de renta para entidades sin ánimo de lucro calificadas por la DIAN. Quien dona a una entidad del RTE puede acceder a un descuento tributario en las condiciones de ley.'],
+    ['Círculo de Dar', 'Grupo de personas que reúne recursos y decide en conjunto a qué iniciativa local apoyar.'],
+    ['Comité comunitario de asignación', 'Personas de la comunidad, distintas al grupo promotor, que deciden la asignación con criterios públicos.'],
+    ['Fondo Biorregional', 'Fondo común del Movimiento de Fundaciones Territoriales para la regeneración del territorio.'],
+  ];
+  el.innerHTML = `<div class="cab"><div><span class="sobre">Resultados</span><h1>Glosario</h1></div></div><div class="caja"><dl class="glos">${G.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></div>`;
+}
+pintar();
+</script>
+</body>
+</html>

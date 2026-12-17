@@ -23,13 +23,22 @@ const leerLS = k => { try { return localStorage.getItem(k); } catch (e) { return
 const ponerLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 
 // Traduce los errores de la base a frases que se entiendan.
+const DEPOSITO = 'espiral-evidencias';
+const TIPOS_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
+  doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', ppt: 'application/vnd.ms-powerpoint',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4',
+  aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm', mp4: 'video/mp4', mov: 'video/quicktime' };
+export const TIPOS_PERMITIDOS = new Set(Object.values(TIPOS_EXT).concat(['audio/x-m4a', 'audio/x-wav']));
+export const tipoDe = f => f.type || TIPOS_EXT[(String(f.name).match(/\.([a-z0-9]{1,5})$/i)?.[1] || '').toLowerCase()] || '';
+
 export function mensajeError(e) {
   const m = String(e?.message || e || '');
   if (/código del grupo no es válido/i.test(m)) return 'Ese código no corresponde a ningún grupo. Revísenlo con quien los acompaña desde TerritoriA.';
-  if (/permiso/i.test(m)) return 'No tienes permiso para hacer eso.';
-  if (/demasiado grande/i.test(m)) return 'Lo que escribiste es demasiado largo para guardarlo de una vez.';
-  if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'Sin conexión. Revisa el internet e inténtalo otra vez.';
-  return 'No se pudo guardar. Inténtalo otra vez en un momento.';
+  if (/permiso/i.test(m)) return 'No tiene permiso para hacer eso.';
+  if (/demasiado grande/i.test(m)) return 'El texto es demasiado largo para guardarlo de una vez.';
+  if (/Failed to fetch|NetworkError|network|timeout/i.test(m)) return 'Sin conexión. Revise internet e intente de nuevo.';
+  return 'No se pudo guardar. Intente de nuevo en un momento.';
 }
 
 export async function conectarSupabase(cfg, { alError } = {}) {
@@ -142,6 +151,25 @@ export async function conectarSupabase(cfg, { alError } = {}) {
     // Pone un dato conocido en la copia local sin guardarlo (por ejemplo, el grupo recién encontrado por su código).
     precargar(path, data) { const cols = new Set(); poner(path, data, cols); if (cols.size) avisar(cols); },
     buscarCodigo: codigo => rpc('espiral_buscar_codigo', { p_codigo: codigo }),
+    // Evidencias: el grupo pide un ticket (vale 3 horas) y sube el archivo a la carpeta del ticket.
+    // Solo el equipo puede abrir los archivos, con enlaces firmados que vencen en una hora.
+    async subir(file) {
+      const ticket = await rpc('espiral_ticket', { p_token: llave });
+      const nombre = String(file.name || 'archivo').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const ext = (nombre.match(/\.([a-z0-9]{1,5})$/i)?.[1] || '').toLowerCase();
+      const base = nombre.replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'archivo';
+      const ruta = `${ticket}/${Date.now().toString(36)}-${base}${ext ? '.' + ext : ''}`;
+      const tipo = file.type || TIPOS_EXT[ext] || 'application/octet-stream';
+      // Con un Blob, supabase-js manda el tipo del propio archivo; se rehace con el tipo correcto por si el navegador no lo trae.
+      const cuerpo = file.type === tipo ? file : new Blob([file], { type: tipo });
+      const { error } = await sb.storage.from(DEPOSITO).upload(ruta, cuerpo, { contentType: tipo, upsert: false, cacheControl: '3600' });
+      if (error) throw error;
+      return { ruta, nombre: String(file.name || 'archivo').slice(0, 120), tipo, tam: file.size };
+    },
+    async urlArchivo(ruta) {
+      const { data, error } = await sb.storage.from(DEPOSITO).createSignedUrl(ruta, 3600);
+      if (error) throw error; return data.signedUrl;
+    },
     sincronizar,
     async entrarEquipo() {
       try { sessionStorage.setItem(CLAVE_IR_EQUIPO, '1'); } catch (e) { }

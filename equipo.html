@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del equipo · Espiral Regenerativa del Territorio</title>
+<meta name="description" content="Panel del equipo de TerritoriA para acompañar a los grupos promotores en la Espiral Regenerativa del Territorio.">
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Panel del equipo de TerritoriA: seguimiento de los grupos promotores en la Espiral Regenerativa del Territorio, revisión de aportes y cierres, ruta y niveles por grupo, contenidos y herramientas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Poppins:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<p class="aviso" id="avisoDemo" hidden>Versión de demostración del panel: usa los datos guardados en este navegador. Para ver el otro lado, abra la Espiral de los grupos y entre con el código <b>DEMO-2026</b>.</p>
+<header class="barra barra-eq">
+  <div class="envol">
+    <span class="marca"><img src="logo.png" alt="" width="40" height="40"><span>Panel del equipo<small>Espiral Regenerativa del Territorio · TerritoriA</small></span></span>
+    <nav class="nav" aria-label="Secciones"><a class="nav-a" id="lnkEspiral" href="./">Abrir la Espiral de los grupos</a></nav>
+    <button class="yo" id="btnYo" hidden><i id="yoIni">·</i><span id="yoNom"></span></button>
+    <button data-v="equipo" id="btnEquipo" hidden></button>
+  </div>
+</header>
+<main id="main">
+  <section id="vInicio" class="vista" aria-label="Inicio"></section>
+  <section id="vRuta" class="vista" aria-label="Mi ruta" hidden></section>
+  <section id="vMov" class="vista" aria-label="Movimiento" hidden></section>
+  <section id="vBib" class="vista" aria-label="Biblioteca" hidden></section>
+  <section id="vEquipo" class="vista" aria-label="Panel del equipo" hidden></section>
+</main>
+<footer class="pie"><div class="envol"><img src="logo.png" alt="TerritoriA" width="110" height="37"><span>TerritoriA · Movimiento de Fundaciones Territoriales. En, para y con la comunidad.</span><span id="pieEq"></span></div></footer>
+<dialog id="dlg"><div class="dlg" id="dlgBox"></div></dialog>
+<script>window.ESPIRAL_MODO = 'equipo';</script>
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
