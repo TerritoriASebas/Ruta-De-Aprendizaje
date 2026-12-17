@@ -147,7 +147,7 @@ export const CONSEJOS = [
   L(-1, 'sugerencia', 'paulaj', 'Si alguien no tiene buen internet, que vea el video con otra persona del grupo. Nadie se queda atrás.'),
   L(-1, 'consejo', 'simon', 'En «Tu voz» escriban también lo que no funcionó. Con eso ajustamos el acompañamiento.'),
   L(-1, 'advertencia', 'felipe', 'La compuerta no es un examen ni un trámite: es una conversación con el equipo sobre cómo va el grupo.'),
-  L(-1, 'consejo', 'sebastian', 'Cada huella que dejan suma a la espiral del grupo. La espiral crece cuando participan todos, no una sola persona.'),
+  L(-1, 'consejo', 'sebastian', 'El avance del grupo se cuenta con todas las personas. Si una sola hace las actividades, el grupo no avanza.'),
   L(-1, 'pregunta', 'paulaj', '¿Quién del grupo no ha entrado a la plataforma esta semana? Llámenlo: a veces solo necesita ayuda con el celular.'),
   L(-1, 'sugerencia', 'leidy', 'Descarguen las fichas e imprímanlas para las reuniones. En papel se trabaja mejor en grupo.'),
   L(-1, 'consejo', 'felipe', 'En TerritoriA no venimos a enseñarles su territorio: venimos a aprender con ustedes y a conectarlos con otros.'),
