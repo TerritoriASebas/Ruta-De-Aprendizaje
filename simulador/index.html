@@ -114,7 +114,6 @@ h2.paso{display:flex;align-items:center;gap:10px;font-size:19px;margin:22px 0 10
 .dil-ops label.on{border-color:#7A5C99;box-shadow:inset 0 0 0 1px #7A5C99;background:#F7F4FA}.dil-ops input{margin-top:4px;accent-color:#7A5C99}
 .lbl{display:block;font:600 13px var(--f-t);color:var(--ink2)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--tint)}.seg button{border:0;border-right:1px solid var(--line);background:none;padding:6px 11px;font:600 12.5px var(--f-t);color:var(--ink2)}.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
-.efs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.ef{font:600 11.5px var(--f-t);border-radius:5px;padding:3px 6px}.ef.sube{background:var(--okbg);color:var(--verde)}.ef.baja{background:var(--badbg);color:var(--rojo2)}
 .ini .ga{font-size:12.5px;margin:2px 0 0;color:var(--ink2)}.ini .ga b{color:var(--ink)}
 .check-lista{list-style:none;padding:0;margin:0 0 8px;font-size:14px}.check-lista li{padding:4px 0 4px 22px;position:relative;color:var(--ink2)}.check-lista li::before{content:"";position:absolute;left:0;top:8px;width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.check-lista li.ok{color:var(--ink)}.check-lista li.ok::before{background:var(--verde);border-color:var(--verde)}
 h4.mini{font:600 13.5px var(--f-t);margin:14px 0 6px}
@@ -331,9 +330,6 @@ function como(el) {
 }
 
 // ---------- Decisiones del año ----------
-const EFX = { local: 'Recursos del territorio', rec: 'Recurrencia', dec: 'Decisión comunitaria', conf: 'Confianza', nat: 'Capital natural', caja: 'Reservas' };
-const flecha = v => v >= 2 ? '↑↑' : v === 1 ? '↑' : v === -1 ? '↓' : '↓↓';
-const chipsEf = ef => Object.entries(ef || {}).filter(([, v]) => v).map(([k, v]) => `<span class="ef ${v > 0 ? 'sube' : 'baja'}" title="${esc(EFX[k])}: ${v > 0 ? 'sube' : 'baja'}">${esc(EFX[k])} ${flecha(v)}</span>`).join('');
 // Lo que está en juego en un dilema, sin decir hacia dónde se mueve
 const ENJUEGO = { conf: 'Confianza', rec: 'Recurrencia', capac: 'Capacidad del equipo', part: 'Participación', nuevos: 'Donantes nuevos', nat: 'Capital natural', dec: 'Decisión comunitaria', decPerm: 'Decisión comunitaria', reservas: 'Reservas', asignado: 'Reservas', empAnual: 'Recursos del territorio', opAnual: 'Costos fijos', temp: 'Ingresos y carga', carga: 'Carga de trabajo' };
 const enJuego = D => [...new Set(D.ops.flatMap(o => Object.keys(o.ef).map(k => ENJUEGO[k])))];
@@ -358,7 +354,6 @@ function decisiones(el) {
   ${paso(++k, `Iniciativas del año (hasta ${MAX_INI})`)}
   ${Object.entries(ETAPAS).map(([kk, et]) => { const l = disp.filter(i => i.et === kk); return `<section class="etapa" style="--c:${et.color}"><h3><i></i>${et.nombre}</h3>${l.length ? `<div class="inis">${l.map(i => { const on = d.sel.includes(i.id); const no = i.falta.length > 0; const Mu = M.MUESTRA[i.id] || {}; return `<div class="ini ${on ? 'on' : ''} ${no ? 'no' : ''}" style="--c:${et.color}"><span class="ico">${ICO[kk]}</span><div><h4>${esc(i.nom)}</h4>
       <span class="meta">Cuesta ${i.costo} M${Mu.anual ? ` y ${Mu.anual} M cada año` : ''} · carga ${i.carga}</span>
-      <div class="efs">${chipsEf(Mu.ef)}</div>
       <p class="ga"><b>Gana:</b> ${esc(Mu.gana || '')}</p><p class="ga"><b>Arriesga:</b> ${esc(Mu.arriesga || '')}</p>
       ${abiertoInfo.has(i.id) ? `<p>${esc(i.desc)}</p>` : ''}${no ? `<div class="falta">Requiere: ${esc(i.falta.join('; '))}</div>` : ''}<button class="mas" data-info="${i.id}" aria-expanded="${abiertoInfo.has(i.id)}">${abiertoInfo.has(i.id) ? 'Menos' : 'Más información'}</button></div>${no ? '' : `<span class="marca" aria-hidden="true"></span><button class="sel" data-sel="${i.id}" aria-pressed="${on}" aria-label="${on ? 'Quitar' : 'Escoger'} ${esc(i.nom)}"></button>`}</div>`; }).join('')}</div>` : '<p class="ayuda">No hay iniciativas nuevas en esta etapa este año.</p>'}</section>`; }).join('')}
   ${paso(++k, 'Inversión en el equipo')}
