@@ -152,7 +152,7 @@ export function disponibles(s) {
   });
 }
 export function cargaDilemas(s, dec) {
-  let c = 0; for (const D of dilemasDe(s.anio + 1)) { const r = dec.dilemas?.[D.id]; if (!r?.op) continue; c += D.ops.find(x => x.k === r.op).ef.carga || 0; if (r.modo === 'consenso') c += 2; }
+  let c = 0; for (const D of dilemasDe(s.anio + 1)) { const r = dec.dilemas?.[D.id]; if (!r?.op) continue; c += D.ops.find(x => x.k === r.op).ef.carga || 0; }
   for (const t of s.temp || []) if (t.anios > 0) c += t.carga || 0; return c;
 }
 export function cargaDe(s, sel) { return 10 + sel.reduce((a, id) => a + POR_ID[id].carga, 0) + Object.keys(s.f).reduce((a, id) => a + (CARGA_CONT[id] || 0), 0); }
@@ -204,11 +204,9 @@ export function paso(s0, dec) {
     if (e.opAnual) s.recurr.push({ tipo: 'operacion', v: e.opAnual, txt: D.titulo });
     if (e.temp) s.temp.push({ ...e.temp, txt: D.titulo });
     if (e.decPerm) s.decPerm = (s.decPerm || 0) + e.decPerm;
-    const modo = r.modo || 'votacion'; s.modos.push({ id: D.id, anio: a, modo });
-    if (modo === 'consenso') { dCap += 1.5; cargaExtra += 2; } if (modo === 'coordinacion') dCap -= 2;
-    s.fbDil.push({ id: D.id, titulo: D.titulo, op: o.t, modo, txt: o.fb });
+    s.modos.push({ id: D.id, anio: a }); // registro de los dilemas resueltos (el nombre se conserva por las partidas guardadas)
+    s.fbDil.push({ id: D.id, titulo: D.titulo, op: o.t, txt: o.fb });
   }
-  if (s.modos.filter(m => m.modo === 'coordinacion').length >= 3 && !s.alertaCoord) { s.alertaCoord = 1; dCap -= 5; s.fbExtra.push('Varias decisiones difíciles las tomó solo la coordinación. Parte del grupo dejó de sentir que la Fundación es de todos: la capacidad bajó.'); }
   if (a === 4 && s.d.quien === 'a' && dec.evento !== 'a') { dConf -= 5; s.fbExtra.push('En plena campaña, la gente recordó que Elvira es esposa de un exalcalde. Sin una declaración de independencia, la Fundación quedó asociada a un grupo político.'); }
   if (a === 5 && s.d.denuncia === 'b') { dConf -= 8; s.fbExtra.push('Se supo lo de Julián y que el grupo lo manejó en privado. La confianza cayó más que si lo hubieran contado a tiempo.'); }
 
@@ -388,7 +386,6 @@ export const DILEMAS = [
       { k: 'c', t: 'Decir que no por ahora', ef: { conf: -1 }, fb: 'El equipo se concentró en lo suyo. Algunos vecinos lo tomaron como un desaire.' }] },
 ];
 export const dilemasDe = anio => DILEMAS.filter(d => d.anio === anio);
-export const MODOS = { consenso: 'Por consenso', votacion: 'Por votación', coordinacion: 'Lo decidió la coordinación' };
 
 // ---------------- Lo que mueve cada iniciativa (para mostrar antes de decidir) ----------------
 // Dirección esperada: 2 sube mucho, 1 sube, 0 no cambia, -1 baja, -2 baja mucho.

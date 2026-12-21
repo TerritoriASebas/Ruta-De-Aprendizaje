@@ -112,7 +112,6 @@ h2.paso{display:flex;align-items:center;gap:10px;font-size:19px;margin:22px 0 10
 .enjuego{font-size:13.5px;color:var(--ink2);margin:0 0 10px}
 .dil-ops{display:grid;gap:8px}.dil-ops label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:#fff}
 .dil-ops label.on{border-color:#7A5C99;box-shadow:inset 0 0 0 1px #7A5C99;background:#F7F4FA}.dil-ops input{margin-top:4px;accent-color:#7A5C99}
-.modo{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
 .lbl{display:block;font:600 13px var(--f-t);color:var(--ink2)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--tint)}.seg button{border:0;border-right:1px solid var(--line);background:none;padding:6px 11px;font:600 12.5px var(--f-t);color:var(--ink2)}.seg button:last-child{border-right:0}.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
 .efs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.ef{font:600 11.5px var(--f-t);border-radius:5px;padding:3px 6px}.ef.sube{background:var(--okbg);color:var(--verde)}.ef.baja{background:var(--badbg);color:var(--rojo2)}
@@ -319,7 +318,7 @@ function como(el) {
   <p>Cada año hay una lista de iniciativas en tres etapas: <b>Grupo y gobernanza</b>, <b>Territorio y comunidad</b> y <b>Recursos y alianzas</b>. Pueden escoger hasta ${MAX_INI}. La lista cambia: algunas aparecen más adelante y otras exigen haber hecho antes otra iniciativa.</p>
   <p>Además, cada año deciden cuánto invertir en <b>formación del equipo</b>, que sube la capacidad para sacar adelante las iniciativas, y en <b>conocer el territorio</b>, que hace más efectivas las iniciativas del territorio. Si la carga de trabajo supera la capacidad del equipo, todo rinde menos.</p>
   <p>Entre un año y otro pasan cosas: una empresa ofrece recursos, el clima golpea, llegan las elecciones. Su respuesta también cuenta.</p>
-  <p>Y cada año aparecen <b>dos dilemas internos del grupo</b>: quién entra, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero. No tienen respuesta correcta. Escuchen las voces, discútanlo y registren cómo decidieron: por consenso, por votación o porque lo decidió la coordinación.</p></div>
+  <p>Y cada año aparecen <b>dos dilemas internos del grupo</b>: quién entra, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero. No tienen respuesta correcta. Escuchen las voces, piénsenlo bien y escojan.</p></div>
   <div class="caja"><h2>Cómo se calcula el índice</h2><p style="margin-top:8px">El Índice de Filantropía Comunitaria va de 0,10 a 1. Parte de una base de 0,10 y suma hasta 0,90 puntos según qué tan cerca está cada componente de su meta. Una Fundación con <b>0,65 o más</b> ya se sostiene en buena parte con recursos del territorio, la gente vuelve a donar, la comunidad decide y confía. Así se ve en el punto de partida:</p>${indiceHTML(s0)}</div>
   <div class="caja"><h2>Qué son las reservas</h2><p style="margin-top:8px">Las reservas son el dinero disponible en caja. Cada año: reservas al empezar + ingresos − costos ± movimientos (por ejemplo, un fondo de emergencia o un traslado al fondo patrimonial) = reservas al cierre. Los <b>meses cubiertos</b> dicen cuánto tiempo podría funcionar la Fundación con ese dinero si no le llegara nada más. Antes de confirmar cada año verán una proyección.</p></div>
   <div class="dos"><div class="caja"><h3>Punto de partida: tejido social</h3>${tabla([
@@ -345,18 +344,17 @@ function decisiones(el) {
   const s = P.s; const a = s.anio + 1; const d = P.pend; d.dilemas ||= {}; const disp = M.disponibles(s); const E = M.eventoDe(a, s.perfil); const DS = M.dilemasDe(a);
   d.sel = d.sel.filter(id => disp.some(x => x.id === id && !x.falta.length));
   const costoIni = d.sel.reduce((t, id) => t + POR_ID[id].costo, 0); const carga = M.cargaDe(s, d.sel) + M.cargaDilemas(s, d);
-  const dilListos = DS.filter(D => d.dilemas[D.id]?.op && d.dilemas[D.id]?.modo).length; const pr = proyeccion(s, d);
+  const dilListos = DS.filter(D => d.dilemas[D.id]?.op).length; const pr = proyeccion(s, d);
   const paso = (n, t) => `<h2 class="paso"><span>${n}</span>${t}</h2>`; let k = 0;
   el.innerHTML = `<div class="cab"><div><span class="sobre">${esc(s.nombre)} · ${esc(PERFILES[s.perfil].nombre)}</span><h1>Año ${a}: decisiones</h1></div><button class="enlace no-imp" data-ir="como">Repasar las reglas</button></div>
   <div class="dec"><div>
   ${E ? `${paso(++k, 'Lo que pasó en el territorio')}<section class="evento" aria-label="${esc(E.titulo)}"><h3>${esc(E.titulo)}</h3><p style="margin:4px 0 6px">${esc(E.texto)}</p>${E.ops.map(([t, kk]) => `<label><input type="radio" name="ev" value="${kk}" ${d.evento === kk ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('')}</section>` : ''}
-  ${paso(++k, 'Dilemas del grupo')}<p class="ayuda" style="margin-top:-4px">Ninguna opción es la correcta: cada una gana algo y pierde algo. Discútanlo antes de elegir y registren cómo tomaron la decisión: también tiene efectos.</p>
+  ${paso(++k, 'Dilemas del grupo')}<p class="ayuda" style="margin-top:-4px">Ninguna opción es la correcta: cada una gana algo y pierde algo. Lean las dos voces antes de elegir.</p>
   ${DS.map(D => { const r = d.dilemas[D.id] || {}; return `<section class="dilema"><h3>${esc(D.titulo)}</h3><p>${esc(D.contexto)}</p>
     <div class="voces">${D.voces.map(([n, rol, t]) => `<blockquote><p>«${esc(t)}»</p><cite>${esc(n)}, ${esc(rol)}</cite></blockquote>`).join('')}</div>
     <p class="enjuego"><b>En juego:</b> ${enJuego(D).map(esc).join(' · ')}</p>
     <div class="dil-ops" role="radiogroup" aria-label="${esc(D.titulo)}">${D.ops.map(o => `<label class="${r.op === o.k ? 'on' : ''}"><input type="radio" name="dl_${D.id}" value="${o.k}" ${r.op === o.k ? 'checked' : ''}><span>${esc(o.t)}</span></label>`).join('')}</div>
-    <div class="modo"><span class="lbl">¿Cómo lo decidieron?</span><div class="seg" role="group">${Object.entries(M.MODOS).map(([m, l]) => `<button type="button" data-modo="${D.id}:${m}" aria-pressed="${r.modo === m}">${l}</button>`).join('')}</div>
-      <span class="ayuda" style="font-size:12.5px">Consenso: toma más tiempo y une al grupo. Coordinación: es rápido, pero si se repite, desgasta.</span></div></section>`; }).join('')}
+    </section>`; }).join('')}
   ${paso(++k, `Iniciativas del año (hasta ${MAX_INI})`)}
   ${Object.entries(ETAPAS).map(([kk, et]) => { const l = disp.filter(i => i.et === kk); return `<section class="etapa" style="--c:${et.color}"><h3><i></i>${et.nombre}</h3>${l.length ? `<div class="inis">${l.map(i => { const on = d.sel.includes(i.id); const no = i.falta.length > 0; const Mu = M.MUESTRA[i.id] || {}; return `<div class="ini ${on ? 'on' : ''} ${no ? 'no' : ''}" style="--c:${et.color}"><span class="ico">${ICO[kk]}</span><div><h4>${esc(i.nom)}</h4>
       <span class="meta">Cuesta ${i.costo} M${Mu.anual ? ` y ${Mu.anual} M cada año` : ''} · carga ${i.carga}</span>
@@ -383,17 +381,16 @@ function decisiones(el) {
   $$('[data-sel]').forEach(b => b.onclick = () => { const id = b.dataset.sel; if (d.sel.includes(id)) d.sel = d.sel.filter(x => x !== id); else if (d.sel.length >= MAX_INI) { toast(`Pueden escoger hasta ${MAX_INI} iniciativas por año`); return; } else d.sel.push(id); repintar(); });
   $$('input[name=ev]').forEach(r => r.onchange = () => { d.evento = r.value; repintar(); });
   $$('input[name^=dl_]').forEach(r => r.onchange = () => { const id = r.name.slice(3); d.dilemas[id] = { ...(d.dilemas[id] || {}), op: r.value }; repintar(); });
-  $$('[data-modo]').forEach(b => b.onclick = () => { const [id, m] = b.dataset.modo.split(':'); d.dilemas[id] = { ...(d.dilemas[id] || {}), modo: m }; repintar(); });
   $('#rF').oninput = e => { d.formacion = +e.target.value; $('#vF').textContent = d.formacion + ' M'; }; $('#rF').onchange = repintar;
   $('#rK').oninput = e => { d.conocimiento = +e.target.value; $('#vK').textContent = d.conocimiento + ' M'; }; $('#rK').onchange = repintar;
   $('#confirmar').onclick = e => {
     const err = t => { $('#decErr').textContent = t; };
     if (E && !d.evento) { err('Falta decidir cómo responder a lo que pasó en el territorio.'); $('.evento').scrollIntoView({ behavior: 'smooth' }); return; }
-    const falta = DS.find(D => !d.dilemas[D.id]?.op || !d.dilemas[D.id]?.modo); if (falta) { err(`Falta resolver el dilema «${falta.titulo}» y registrar cómo lo decidieron.`); [...$$('.dilema')][DS.indexOf(falta)].scrollIntoView({ behavior: 'smooth' }); return; }
+    const falta = DS.find(D => !d.dilemas[D.id]?.op); if (falta) { err(`Falta resolver el dilema «${falta.titulo}».`); [...$$('.dilema')][DS.indexOf(falta)].scrollIntoView({ behavior: 'smooth' }); return; }
     if (!d.sel.length && !e.currentTarget.dataset.armado) { armar(e.currentTarget, 'Confirmar sin iniciativas', () => { }); err('No escogieron ninguna iniciativa. Si quieren seguir así, vuelvan a pulsar el botón.'); return; }
     P.s = M.paso(s, { sel: [...d.sel], formacion: d.formacion, conocimiento: d.conocimiento, evento: d.evento, dilemas: d.dilemas });
     P.pend = { sel: [], formacion: d.formacion, conocimiento: d.conocimiento, evento: null, dilemas: {} };
-    if (terminado()) { const runs = runsDe(); const ev = M.evaluar(P.s); const h = P.s.hist.at(-1); runs.unshift({ fecha: new Date().toISOString().slice(0, 10), nombre: P.s.nombre, perfil: P.s.perfil, ifc: h.ifc, capNat: h.capNat, reservas: h.reservas, meses: h.meses, depend: h.depend, metas: ev.n, decisiones: P.s.dec.map(x => x.id), dilemas: (P.s.modos || []).map(m => [m.id, P.s.d[m.id], m.modo]) }); guardar(kR(yo), runs.slice(0, 30)); }
+    if (terminado()) { const runs = runsDe(); const ev = M.evaluar(P.s); const h = P.s.hist.at(-1); runs.unshift({ fecha: new Date().toISOString().slice(0, 10), nombre: P.s.nombre, perfil: P.s.perfil, ifc: h.ifc, capNat: h.capNat, reservas: h.reservas, meses: h.meses, depend: h.depend, metas: ev.n, decisiones: P.s.dec.map(x => x.id), dilemas: (P.s.modos || []).map(m => [m.id, P.s.d[m.id]]) }); guardar(kR(yo), runs.slice(0, 30)); }
     persistir(); ir('general');
   };
 }
@@ -433,7 +430,7 @@ function general(el) {
     <li>El resultado del año fue de ${num(u.fin.resultado, 1)} millones y las reservas quedaron en ${num(u.reservas, 1)} millones, para ${num(u.meses, 1)} meses de operación. El mayor aportante representa el ${u.depend} % de los ingresos.</li></ul></div>
   <div class="dos"><div class="caja"><h3>Cómo se compone el índice</h3>${indiceHTML(u, false)}<button class="enlace" data-ir="tejido">Ver el detalle de cada componente</button></div>
     <div class="caja"><h3>Reservas: de dónde a dónde (millones)</h3>${reservasHTML(u)}</div></div>
-  ${s.fbDil?.length ? `<h2 style="margin:20px 0 10px">Lo que pasó con sus dilemas</h2><div class="fbs">${s.fbDil.map(f => `<div class="fb" style="--c:#7A5C99"><h4>${esc(f.titulo)}</h4><p style="margin-bottom:6px"><b>${esc(f.op)}</b> · ${esc(M.MODOS[f.modo])}</p><p>${esc(f.txt)}</p></div>`).join('')}</div>` : ''}
+  ${s.fbDil?.length ? `<h2 style="margin:20px 0 10px">Lo que pasó con sus dilemas</h2><div class="fbs">${s.fbDil.map(f => `<div class="fb" style="--c:#7A5C99"><h4>${esc(f.titulo)}</h4><p style="margin-bottom:6px"><b>${esc(f.op)}</b></p><p>${esc(f.txt)}</p></div>`).join('')}</div>` : ''}
   <h2 style="margin:20px 0 10px">Resultado de las iniciativas</h2>
   ${s.fb.length ? `<div class="fbs">${s.fb.map(f => { const I = POR_ID[f.id]; return `<div class="fb" style="--c:${ETAPAS[I.et].color}"><span class="ico">${ICO[I.et]}</span><h4>${esc(I.nom)}</h4><p>${esc(f.txt)}</p></div>`; }).join('')}</div>` : '<div class="vacio">Este año no escogieron iniciativas nuevas.</div>'}
   ${s.fbPrev.length ? `<h2 style="margin:22px 0 8px">Sobre decisiones de años anteriores</h2><ul class="notas">${s.fbPrev.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
@@ -502,8 +499,7 @@ function resumen(el) {
     ${decs.length ? copiarBtn('tDec') : ''}
     <p class="ayuda" style="margin-top:10px">Inversión promedio por año en formación del equipo: ${num(prom('formacion'), 1)} millones. En conocer el territorio: ${num(prom('conocimiento'), 1)} millones.</p>
     ${Object.keys(s.ev).length ? `<p class="ayuda">Respuestas a los eventos: ${Object.entries(s.ev).map(([k, v]) => { const a = { empresa: 2, clima: 3, elecciones: 4, sucesion: 5 }[k]; const E = M.eventoDe(a, s.perfil); return `<b>${esc(E.titulo)}</b>: ${esc(E.ops.find(o => o[1] === v)[0].toLowerCase())}`; }).join('; ')}.</p>` : ''}</div>
-  ${(s.modos || []).length ? `<div class="caja"><h3>Dilemas del grupo</h3>${tabla(s.modos.map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return { c: [m.anio, esc(D.titulo), esc(D.ops.find(o => o.k === s.d[m.id]).t), esc(M.MODOS[m.modo])] }; }), ['Año', 'Dilema', 'Decisión', 'Cómo lo decidieron'], 'tDil').replace(/<td class="n">/g, '<td>').replace(/<th class="n">/g, '<th>')}${copiarBtn('tDil')}
-    <p class="ayuda" style="margin-top:8px">${Object.entries(M.MODOS).map(([k, l]) => `${l}: ${s.modos.filter(m => m.modo === k).length}`).join(' · ')}</p></div>` : ''}
+  ${(s.modos || []).length ? `<div class="caja"><h3>Dilemas del grupo</h3>${tabla(s.modos.map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return { c: [m.anio, esc(D.titulo), esc(D.ops.find(o => o.k === s.d[m.id]).t)] }; }), ['Año', 'Dilema', 'Decisión'], 'tDil').replace(/<td class="n">/g, '<td>').replace(/<th class="n">/g, '<th>')}${copiarBtn('tDil')}</div>` : ''}
   <div class="dos"><div class="caja"><h3>Tejido social y territorio</h3>${tabla([
     { c: ['Índice de Filantropía Comunitaria', ...h.map(x => num(x.ifc, 2))] }, { c: ['Recursos del territorio (%)', ...h.map(x => num(x.local))] }, { c: ['Recurrencia (%)', ...h.map(x => x.rec)] }, { c: ['Decisión comunitaria (%)', ...h.map(x => x.decCom)] }, { c: ['Confianza (%)', ...h.map(x => x.conf)] }, { c: ['Capital natural', ...h.map(x => x.capNat)] }], ['Año', ...anios()], 'tR1')}</div>
     <div class="caja"><h3>Finanzas (millones)</h3>${tabla([
@@ -520,7 +516,7 @@ function resumen(el) {
   const nueva = () => { P = null; persistir(); ir('intro'); };
   $('#nueva').onclick = e => terminado() ? nueva() : armar(e.currentTarget, 'Confirmar: se pierde la partida en curso', nueva);
   $('#csv').onclick = async () => {
-    const filas = [['Persona', persona()?.nombre || ''], ['Grupo', persona()?.grupo || ''], ['Fundación', s.nombre], ['Territorio', PERFILES[s.perfil].nombre], [], ['Año', ...anios()], ['Índice de Filantropía Comunitaria', ...h.map(x => x.ifc)], ['Recursos del territorio (%)', ...h.map(x => x.local)], ['Recurrencia (%)', ...h.map(x => x.rec)], ['Decisión comunitaria (%)', ...h.map(x => x.decCom)], ['Confianza (%)', ...h.map(x => x.conf)], ['Personas que donan', ...h.map(x => x.donantes)], ['Capital natural', ...h.map(x => x.capNat)], ['Ingresos (M)', ...h.map(x => x.fin.ingresos)], ['Costos (M)', ...h.map(x => x.fin.costos)], ['Resultado (M)', ...h.map(x => x.fin.resultado)], ['Reservas (M)', ...h.map(x => x.reservas)], ['Dependencia (%)', ...h.map(x => x.depend)], [], ['Iniciativa', 'Etapa', 'Año', 'Impacto en el índice', 'Impacto en el territorio', 'Impacto en las finanzas'], ...decs.map(d => [d.I.nom, ETAPAS[d.I.et].nombre, d.anio, ...d.I.imp.map(v => IMP_TXT[v] || v)]), [], ['Año', 'Dilema', 'Decisión', 'Cómo lo decidieron'], ...(s.modos || []).map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return [m.anio, D.titulo, D.ops.find(o => o.k === s.d[m.id]).t, M.MODOS[m.modo]]; })];
+    const filas = [['Persona', persona()?.nombre || ''], ['Grupo', persona()?.grupo || ''], ['Fundación', s.nombre], ['Territorio', PERFILES[s.perfil].nombre], [], ['Año', ...anios()], ['Índice de Filantropía Comunitaria', ...h.map(x => x.ifc)], ['Recursos del territorio (%)', ...h.map(x => x.local)], ['Recurrencia (%)', ...h.map(x => x.rec)], ['Decisión comunitaria (%)', ...h.map(x => x.decCom)], ['Confianza (%)', ...h.map(x => x.conf)], ['Personas que donan', ...h.map(x => x.donantes)], ['Capital natural', ...h.map(x => x.capNat)], ['Ingresos (M)', ...h.map(x => x.fin.ingresos)], ['Costos (M)', ...h.map(x => x.fin.costos)], ['Resultado (M)', ...h.map(x => x.fin.resultado)], ['Reservas (M)', ...h.map(x => x.reservas)], ['Dependencia (%)', ...h.map(x => x.depend)], [], ['Iniciativa', 'Etapa', 'Año', 'Impacto en el índice', 'Impacto en el territorio', 'Impacto en las finanzas'], ...decs.map(d => [d.I.nom, ETAPAS[d.I.et].nombre, d.anio, ...d.I.imp.map(v => IMP_TXT[v] || v)]), [], ['Año', 'Dilema', 'Decisión'], ...(s.modos || []).map(m => { const D = M.DILEMAS.find(x => x.id === m.id); return [m.anio, D.titulo, D.ops.find(o => o.k === s.d[m.id]).t]; })];
     const csv = '\ufeff' + filas.map(f => f.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     bajar(`simulador-${slug(persona()?.nombre)}-${slug(s.nombre)}.csv`, new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   };

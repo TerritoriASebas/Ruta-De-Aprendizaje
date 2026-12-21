@@ -140,6 +140,6 @@ Para unir un grupo de la Espiral con una Fundación del CRM (tabla `fts`), basta
 | `simft-partidas:<persona>` | Sus partidas terminadas (hasta 30) |
 
 - **Descargar mi partida** (en «Quién juega» y en el resumen) baja un archivo `.json` con la persona, la partida en curso y el historial. Con **Abrir una partida guardada** se sigue en otro computador.
-- **Descargar CSV** (en el resumen) incluye quién jugó, los indicadores año por año, las iniciativas y los dilemas con cómo se decidió cada uno.
+- **Descargar CSV** (en el resumen) incluye quién jugó, los indicadores año por año, las iniciativas y la decisión que se tomó en cada dilema.
 - En «Partidas anteriores» se pueden ver solo las propias o las de todas las personas de ese navegador, para comparar en un taller.
 - Las partidas de la versión anterior, sin personas, quedan con la primera persona que entre.
