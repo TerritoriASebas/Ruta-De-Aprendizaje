@@ -1,6 +1,6 @@
 # Simulador · Fundación Territorial en Movimiento
 
-Juego de simulación de TerritoriA para grupos promotores y Fundaciones Territoriales. Durante cinco años, el grupo coordina una Fundación que empieza con el apoyo de un cooperante cuyo aporte baja cada año. Cada año escoge hasta cuatro iniciativas en tres etapas (Grupo y gobernanza, Territorio y comunidad, Recursos y alianzas). También decide cuánto invertir en formar al equipo y en conocer el territorio. Además, cada año resuelve dos dilemas internos del grupo, que no tienen respuesta correcta (quién entra al grupo, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero, entre otros), y registra cómo los decidió: por consenso, por votación o porque lo decidió la coordinación. Después revisa los resultados en un tablero.
+Juego de simulación de TerritoriA para grupos promotores y Fundaciones Territoriales. Durante cinco años, el grupo coordina una Fundación que empieza con el apoyo de un cooperante cuyo aporte baja cada año. Cada año escoge hasta cuatro iniciativas en tres etapas (Grupo y gobernanza, Territorio y comunidad, Recursos y alianzas). También decide cuánto invertir en formar al equipo y en conocer el territorio. Además, cada año resuelve dos dilemas internos del grupo, que no tienen respuesta correcta (quién entra al grupo, si pagarle a quien más trabaja, qué hacer con una denuncia contra un compañero, entre otros). Después revisa los resultados en un tablero.
 
 ## Una partida por persona
 
@@ -38,6 +38,6 @@ Toda la lógica está en `modelo.js`:
 - `PERFILES`: los tres territorios y su punto de partida.
 - `COOP_BASE`: cómo baja el aporte del cooperante.
 - `META`: las metas del juego.
-- `DILEMAS`: los dilemas de cada año, sus voces, opciones y efectos; `MODOS`: las formas de decidir.
+- `DILEMAS`: los dilemas de cada año, sus voces, opciones y efectos.
 - `MUESTRA`: lo que gana y arriesga cada iniciativa, tal como se muestra al escoger.
 - `COMPONENTES` y `desglose()`: cómo se explica el índice.
